@@ -55,8 +55,6 @@ button { font: inherit; }
   font: italic 1.4rem Georgia, serif;
 }
 .brand-secondary { font-weight: 500; color: var(--muted); }
-.nav-link { text-decoration: none; color: var(--ink); }
-.nav-link:hover, .hero-link:hover { color: var(--gold); }
 
 .hero {
   position: relative;
@@ -92,7 +90,21 @@ button { font: inherit; }
   font-size: clamp(1rem, 1.5vw, 1.22rem);
   line-height: 1.55;
 }
-.hero-link { display: inline-block; margin-top: 1.2rem; text-underline-offset: .28rem; }
+.hero-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.85rem;
+  margin-top: 1.2rem;
+  padding: .65rem 1.15rem;
+  border-radius: .35rem;
+  background: var(--gold);
+  color: #241813;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+.hero-link:hover { background: #ffcf96; }
 .hero-visual {
   position: relative;
   overflow: hidden;
@@ -234,4 +246,8 @@ button { font: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .choice-card { transition: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(#carte:target) { scroll-behavior: smooth; }
 }

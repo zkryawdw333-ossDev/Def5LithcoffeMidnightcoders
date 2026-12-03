@@ -105,7 +105,6 @@ export default function App() {
           <span className="brand-mark" aria-hidden="true">L</span>
           <span>LITHA <span className="brand-secondary">ESPRESSO</span></span>
         </a>
-        <a className="nav-link" href="#carte">La carte</a>
       </header>
 
       <main id="main">
