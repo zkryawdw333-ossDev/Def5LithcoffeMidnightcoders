@@ -1,14 +1,12 @@
 {
   "name": "litha-cafe-loader",
   "version": "1.0.0",
-  "description": "Loader modal « machine à café » Litha Espresso : un verre de café se remplit pendant le chargement. Vanilla JS, sans dépendance, accessible.",
+  "description": "Loader modal « machine à café » Litha Espresso : un verre de café se remplit pendant le chargement. JavaScript sans framework ni dépendance, accessible.",
   "keywords": [
     "loader",
-    "spinner",
     "progress",
     "modal",
     "coffee",
-    "cafe",
     "espresso",
     "accessible",
     "vanilla-js",
@@ -16,7 +14,7 @@
   ],
   "license": "MIT",
   "author": "moktar222",
-  "homepage": "https://moktar222.github.io/litha-cafe-loader/",
+  "homepage": "https://github.com/moktar222/litha-cafe-loader#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/moktar222/litha-cafe-loader.git"
@@ -28,8 +26,6 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "unpkg": "./dist/litha-cafe-loader.min.js",
-  "jsdelivr": "./dist/litha-cafe-loader.min.js",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

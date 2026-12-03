@@ -1,17 +1,13 @@
 # ☕ litha-cafe-loader
 
-> Le temps de chargement devient une pause-café.
+> **Litha Coffee Loading** : faites couler le café, pas les performances !
 
-Un **loader en fenêtre modale** où une machine à café Litha Espresso remplit progressivement un verre pendant le chargement de votre application. Une fois le chargement terminé, le café est servi, puis la fenêtre disparaît.
+Un composant JavaScript qui affiche, pendant le chargement d'une application web, une **fenêtre modale** avec une **machine à café Litha Espresso** qui remplit progressivement un verre de café. Quand le chargement est terminé, le café est prêt et la fenêtre disparaît.
 
 Projet réalisé pour la **Nuit de l'Info 2026**, dans le cadre du défi proposé par **Litha Espresso Chartres**.
 
-[![npm](https://img.shields.io/npm/v/litha-cafe-loader?color=a5582a)](https://www.npmjs.com/package/litha-cafe-loader)
-![taille](https://img.shields.io/badge/taille-~5%20Ko%20gzip-2b1a12)
-![dépendances](https://img.shields.io/badge/d%C3%A9pendances-0-2b1a12)
-![licence](https://img.shields.io/badge/licence-MIT-2b1a12)
-
-**🔗 Démo en ligne : https://moktar222.github.io/litha-cafe-loader/**
+- 🔗 **Démonstration en ligne** : *(adresse à compléter après la mise en ligne)*
+- 📦 **Paquet npm** : [`litha-cafe-loader`](https://www.npmjs.com/package/litha-cafe-loader)
 
 ---
 
@@ -19,46 +15,46 @@ Projet réalisé pour la **Nuit de l'Info 2026**, dans le cadre du défi propos�
 
 - [Fonctionnalités](#fonctionnalités)
 - [Technologies](#technologies)
+- [Prérequis](#prérequis)
 - [Installation](#installation)
 - [Utilisation](#utilisation)
-- [Options et personnalisation](#options-et-personnalisation)
+- [Personnalisation](#personnalisation)
 - [API](#api)
-- [Accessibilité](#accessibilité)
-- [Utilisation avec React, Vue ou Angular](#utilisation-avec-react-vue-ou-angular)
-- [Développer le projet](#développer-le-projet)
-- [Publier sur npm](#publier-sur-npm)
+- [Accessibilité et animations réduites](#accessibilité-et-animations-réduites)
+- [Développement](#développement)
+- [Publication sur npm](#publication-sur-npm)
+- [Mise en ligne de la démonstration](#mise-en-ligne-de-la-démonstration)
 - [Structure du projet](#structure-du-projet)
 
 ## Fonctionnalités
 
-- **Fenêtre modale** avec une machine à café Litha Espresso dessinée en SVG.
-- **Animation de l'écoulement** du café et **remplissage progressif** du verre.
-- **Deux modes de chargement** :
-  - **durée indéterminée** : le verre se remplit doucement sans jamais déborder ;
-  - **progression réelle** de 0 à 100 %, avec `setProgress()`.
-- **Pilotage complet en JavaScript** : `start()`, `setProgress()`, `stop()`, `close()`, ou `CoffeeLoader.wrap(promesse)`.
-- **Trois boissons** : espresso, café long, cappuccino avec sa mousse.
-- **Effets visuels** : vapeur quand le café est prêt, crema, grains de café, voyant lumineux.
-- **Messages humoristiques** qui défilent, remplaçables par les vôtres.
-- **Couleurs et libellés personnalisables**.
-- **Ambiance sonore facultative**, désactivée par défaut et générée en Web Audio (aucun fichier audio).
-- **Accessible et responsive**, avec prise en charge de `prefers-reduced-motion`.
-- **Léger** : environ 5 Ko compressé, **zéro dépendance**, aucune image externe.
-- **17 tests automatisés**.
+- Une **fenêtre modale** avec une machine à café aux couleurs de Litha Espresso, dessinée en SVG.
+- L'**écoulement du café** et le **remplissage progressif du verre**, animés.
+- Le **déclenchement et l'arrêt depuis JavaScript** : `start()` et `stop()`.
+- Les **chargements à durée indéterminée** : le verre se remplit doucement sans jamais être plein.
+- La **progression réelle de 0 à 100 %** avec `setProgress()`, quand elle est disponible.
+- À la fin, **le café est prêt** (verre plein, message « Votre café est prêt ! »), puis **la fenêtre disparaît** : automatiquement, ou avec un bouton « Fermer ».
+- Un composant **autonome et réutilisable**, **indépendant de tout framework**, sans aucune dépendance.
+- **Personnalisable** : couleurs, textes et mode de fermeture.
+- **Responsive et accessible**, avec prise en charge de **`prefers-reduced-motion`**.
 
 ## Technologies
 
 | Rôle | Outil |
 | --- | --- |
-| Composant | JavaScript (ES2019), SVG, CSS, sans framework |
-| Build | [esbuild](https://esbuild.github.io/) : sorties ESM, CommonJS et IIFE (navigateur) |
-| Tests | `node:test`, intégré à Node.js, et [jsdom](https://github.com/jsdom/jsdom) |
+| Composant | JavaScript (ES2019), SVG et CSS, sans framework |
+| Build du paquet | [esbuild](https://esbuild.github.io/) : module ES et CommonJS |
 | Types | Déclarations TypeScript (`index.d.ts`) |
-| CI / démo | GitHub Actions et GitHub Pages |
+| Vérifications | `node:test` (intégré à Node.js) et [jsdom](https://github.com/jsdom/jsdom) |
+
+`esbuild` et `jsdom` servent uniquement à développer le projet. Le paquet publié n'a **aucune dépendance**.
+
+## Prérequis
+
+- **Pour utiliser le composant** : un navigateur récent (Chrome, Edge, Firefox ou Safari), et npm si vous l'installez avec npm.
+- **Pour développer le projet** : [Node.js](https://nodejs.org/) 18 ou plus (npm est inclus).
 
 ## Installation
-
-**Prérequis :** un navigateur moderne (Chrome, Firefox, Safari et Edge récents). Node.js 18 ou plus est nécessaire seulement si vous utilisez npm ou un bundler.
 
 ### Avec npm
 
@@ -66,110 +62,96 @@ Projet réalisé pour la **Nuit de l'Info 2026**, dans le cadre du défi propos�
 npm install litha-cafe-loader
 ```
 
-### Sans bundler (CDN)
-
-```html
-<script src="https://unpkg.com/litha-cafe-loader"></script>
-<script>
-  const loader = new LithaCafeLoader.CoffeeLoader();
-  loader.start();
-</script>
+```js
+import { CoffeeLoader } from 'litha-cafe-loader';
+// ou, en CommonJS :
+const { CoffeeLoader } = require('litha-cafe-loader');
 ```
 
-Ou en module ES :
+### Sans outil de build (directement dans une page HTML)
 
 ```html
 <script type="module">
-  import { CoffeeLoader } from 'https://unpkg.com/litha-cafe-loader/dist/index.js';
+  import { CoffeeLoader } from 'https://cdn.jsdelivr.net/npm/litha-cafe-loader@1.0.0/dist/index.js';
 </script>
 ```
 
-Aucune feuille de style à importer : le CSS est injecté automatiquement, une seule fois.
+Aucun fichier CSS à importer : les styles sont ajoutés automatiquement à la page, une seule fois.
 
 ## Utilisation
 
 ### Chargement à durée indéterminée
 
+Quand on ne connaît pas la durée (un appel d'API, par exemple) :
+
 ```js
 import { CoffeeLoader } from 'litha-cafe-loader';
 
 const loader = new CoffeeLoader();
-loader.start();                       // ouvre la modale, le café coule
+loader.start();                                   // la fenêtre s'ouvre, le café coule
 
-const data = await fetch('/api/commandes').then((r) => r.json());
+const reponse = await fetch('/api/donnees');
 
-await loader.stop();                  // le verre se remplit, le café est servi, la modale se ferme
+await loader.stop();                              // le café est prêt, puis la fenêtre disparaît
 ```
 
-### Progression réelle (0 → 100 %)
+### Progression réelle de 0 à 100 %
+
+Quand la progression est connue (un téléchargement, par exemple), appelez `setProgress()`. Le niveau du café et le pourcentage suivent alors la valeur :
 
 ```js
-const loader = new CoffeeLoader({ drink: 'lungo' }).start();
+const loader = new CoffeeLoader();
+loader.start();
 
 const xhr = new XMLHttpRequest();
-xhr.upload.onprogress = (e) => loader.setProgress((e.loaded / e.total) * 100);
-xhr.onload = () => loader.stop();
-xhr.open('POST', '/upload');
-xhr.send(fichier);
+xhr.onprogress = (e) => loader.setProgress((e.loaded / e.total) * 100);
+xhr.onloadend = () => loader.stop();
+xhr.open('GET', '/fichier.zip');
+xhr.send();
 ```
 
-Dès que `setProgress()` est appelé, le loader passe en mode « progression réelle » : le niveau du café et le pourcentage suivent la valeur.
-
-### Le raccourci `wrap()`
+### Fermer sans attendre
 
 ```js
-const resultat = await CoffeeLoader.wrap(fetch('/api').then((r) => r.json()), { drink: 'cappuccino' });
-
-// Avec accès au loader pour indiquer la progression :
-await CoffeeLoader.wrap(async (loader) => {
-  for (let i = 1; i <= 10; i++) {
-    await traiterLot(i);
-    loader.setProgress(i * 10);
-  }
-});
+loader.close();   // en cas d'erreur, par exemple : la fenêtre se ferme tout de suite
 ```
 
-En cas d'erreur, la modale se ferme immédiatement et l'erreur est propagée.
+## Personnalisation
 
-## Options et personnalisation
+Toutes les options sont facultatives.
 
 ```js
-new CoffeeLoader({
-  drink: 'cappuccino',          // 'espresso' (défaut) | 'lungo' | 'cappuccino'
-  messages: ['Chargement des commandes…', 'Encore une gorgée…'],
-  messageInterval: 2600,        // ms entre deux messages (0 = fixe)
+const loader = new CoffeeLoader({
   colors: {
-    primary: '#2b1a12',         // machine
-    accent: '#a5582a',          // bouton, pourcentage, logo « ESPRESSO »
-    background: '#fffaf3',      // fond de la modale
-    text: '#2b1a12',
-    overlay: 'rgba(24,14,9,.55)',
+    primary: '#2b1a12',            // machine
+    accent: '#a5582a',             // bouton, pourcentage, mention « ESPRESSO »
+    background: '#fffaf3',         // fond de la fenêtre
+    text: '#2b1a12',               // texte
+    overlay: 'rgba(24,14,9,.55)',  // voile derrière la fenêtre
   },
   labels: {
     title: 'Préparation de votre café',
-    ready: 'Votre {drink} est prêt !', // {drink} = nom de la boisson
-    button: 'Déguster',
-    progress: 'Chargement',     // nom accessible de la barre de progression
+    message: 'Chargement en cours, profitez de la pause…',
+    ready: 'Votre café est prêt !',
+    close: 'Fermer',               // bouton affiché si autoClose est à false
+    progress: 'Chargement',        // nom de la barre de progression pour les lecteurs d'écran
   },
-  autoClose: true,              // false : affiche un bouton « Déguster »
-  readyDelay: 1400,             // ms d'affichage du café prêt avant la fermeture
-  dismissible: false,           // true : la touche Échap ferme la modale
-  sound: false,                 // son de percolation (désactivé par défaut)
-  reducedMotion: 'auto',        // 'auto' suit le système ; true/false pour forcer
-  container: document.body,     // parent de la modale
-  zIndex: 2147483000,
-  onReady: () => {},            // le café est servi
-  onClose: () => {},            // la modale est fermée
+  autoClose: true,                 // false : la fenêtre reste ouverte avec un bouton « Fermer »
+  readyDelay: 1400,                // durée d'affichage du café prêt avant la fermeture (ms)
 });
 ```
 
-Les couleurs sont aussi des **variables CSS**, que vous pouvez surcharger globalement :
+Les valeurs ci-dessus sont les valeurs par défaut.
+
+Les couleurs existent aussi sous forme de **variables CSS**, que vous pouvez modifier dans votre propre feuille de style :
 
 ```css
 .lcl {
-  --lcl-primary: #1d3557;
-  --lcl-accent: #e63946;
-  --lcl-bg: #ffffff;
+  --lcl-primary: #2b1a12;
+  --lcl-accent: #a5582a;
+  --lcl-bg: #fffaf3;
+  --lcl-text: #2b1a12;
+  --lcl-overlay: rgba(24, 14, 9, .55);
 }
 ```
 
@@ -177,116 +159,78 @@ Les couleurs sont aussi des **variables CSS**, que vous pouvez surcharger global
 
 | Méthode / propriété | Description |
 | --- | --- |
-| `new CoffeeLoader(options?)` | Crée un loader (rien n'est affiché). |
-| `start()` | Ouvre la modale. Renvoie le loader, pour pouvoir chaîner les appels. |
-| `setProgress(n)` | Progression réelle de 0 à 100 (bornée, valeurs invalides ignorées). |
-| `setMessage(texte \| null)` | Affiche un message fixe ; `null` relance le défilement des messages. |
-| `stop()` | Termine : verre plein, café servi, puis fermeture. Renvoie une `Promise` résolue après la fermeture. |
-| `close()` / `destroy()` | Ferme immédiatement. Renvoie une `Promise`. |
-| `isOpen` | `true` tant que la modale est affichée. |
-| `progress` | Dernière progression, ou `null` en mode indéterminé. |
-| `CoffeeLoader.wrap(tâche, options?)` | Affiche le loader le temps d'une promesse. |
-| `createCoffeeLoader(options?)` | Équivaut à `new CoffeeLoader(options)`. |
+| `new CoffeeLoader(options?)` | Crée le loader. Rien n'est affiché à ce stade. |
+| `start()` | Ouvre la fenêtre et lance l'écoulement du café. Renvoie le loader. |
+| `setProgress(valeur)` | Indique une progression réelle de 0 à 100. Les valeurs hors limites sont ramenées entre 0 et 100, les valeurs invalides sont ignorées. |
+| `stop()` | Termine le chargement : le verre se remplit, le café est prêt, puis la fenêtre disparaît. Renvoie une `Promise` résolue une fois la fenêtre fermée. |
+| `close()` | Ferme la fenêtre immédiatement. Renvoie une `Promise`. |
+| `isOpen` | `true` tant que la fenêtre est affichée. |
+| `progress` | Dernière progression indiquée, ou `null` en mode durée indéterminée. |
 
-## Accessibilité
+## Accessibilité et animations réduites
 
-- La modale est un `role="dialog"` avec `aria-modal="true"`, un titre (`aria-labelledby`) et une description (`aria-describedby`).
-- Le verre est un `role="progressbar"` : `aria-valuenow` et `aria-valuetext` sont présents en mode progression et absents en mode indéterminé, comme le prévoit la spécification ARIA.
-- Une région `aria-live` annonce le début du chargement et le moment où le café est prêt, sans répéter chaque message humoristique.
-- Le focus est placé dans la modale, y reste tant qu'elle est ouverte, puis revient à l'élément d'origine.
-- Le défilement de la page est bloqué pendant le chargement, puis restauré.
-- **`prefers-reduced-motion: reduce`** : plus d'écoulement animé, de clignotement, de vapeur mobile ni de transitions. Le verre se remplit par paliers, et la vapeur reste visible mais immobile.
-- Les contrastes de la palette par défaut respectent le niveau WCAG AA.
-- L'illustration est réduite à 220 px au maximum, et la modale s'adapte aux petits écrans.
+- La fenêtre est un dialogue ARIA (`role="dialog"`, `aria-modal="true"`), avec un titre et une description lus par les lecteurs d'écran.
+- Le verre est une barre de progression (`role="progressbar"`). En mode progression réelle, la valeur est annoncée (`aria-valuenow`, `aria-valuetext`). En mode durée indéterminée, ces attributs sont absents, comme le prévoit la norme ARIA.
+- Le début du chargement et le moment où le café est prêt sont annoncés (`aria-live`).
+- Le focus est placé dans la fenêtre à l'ouverture, y reste avec la touche Tab, puis revient à l'élément d'origine à la fermeture.
+- La page ne défile plus pendant le chargement, puis elle est restaurée.
+- Les contrastes des couleurs par défaut respectent le niveau WCAG AA.
+- **Responsive** : la fenêtre et l'illustration s'adaptent à la largeur de l'écran, du mobile à l'ordinateur.
+- **`prefers-reduced-motion`** : si l'utilisateur a demandé moins d'animations dans les réglages de son système, l'écoulement animé, les transitions et les fondus sont désactivés. Le café reste visible et le verre se remplit par paliers.
 
-## Utilisation avec React, Vue ou Angular
-
-Le composant ne dépend d'aucun framework. Il s'utilise donc partout de la même manière.
-
-**React**
-
-```jsx
-import { useEffect } from 'react';
-import { CoffeeLoader } from 'litha-cafe-loader';
-
-function useCoffeeLoader(loading, options) {
-  useEffect(() => {
-    if (!loading) return;
-    const loader = new CoffeeLoader(options).start();
-    return () => { loader.stop(); };
-  }, [loading]);
-}
-```
-
-**Vue 3**
-
-```js
-import { watch } from 'vue';
-import { CoffeeLoader } from 'litha-cafe-loader';
-
-let loader;
-watch(isLoading, (v) => {
-  if (v) loader = new CoffeeLoader().start();
-  else loader?.stop();
-});
-```
-
-**Angular**
-
-```ts
-import { CoffeeLoader } from 'litha-cafe-loader';
-
-@Injectable({ providedIn: 'root' })
-export class CoffeeLoaderService {
-  run<T>(task: Promise<T>) { return CoffeeLoader.wrap(task, { drink: 'lungo' }); }
-}
-```
-
-Le composant n'accède à `document` qu'au moment de `start()`, ce qui le rend compatible avec le rendu côté serveur (Next.js, Nuxt, Angular Universal).
-
-## Développer le projet
+## Développement
 
 ```bash
 git clone https://github.com/moktar222/litha-cafe-loader.git
 cd litha-cafe-loader
-npm install        # installe esbuild et jsdom (dépendances de développement uniquement)
-npm test           # lance les tests automatisés
-npm run dev        # construit le paquet et lance la démo sur http://localhost:5173
+npm install          # outils de développement
+npm test             # vérifications automatiques
+npm run dev          # construit le paquet et lance la démo sur http://localhost:5173
 ```
 
-| Script | Rôle |
+| Commande | Rôle |
 | --- | --- |
-| `npm run build` | Génère `dist/` (ESM, CJS, IIFE minifiés et types) et copie le bundle dans `demo/` |
-| `npm test` | Tests avec `node:test` et jsdom |
-| `npm run dev` | Build, puis serveur local de la démo (port modifiable avec `PORT=8080`) |
+| `npm run build` | Construit le paquet dans `dist/` (module ES, CommonJS et types) |
+| `npm test` | Lance les vérifications automatiques |
+| `npm run dev` | Construit le paquet, puis lance la démo en local (port modifiable : `PORT=8080 npm run dev`) |
 
-À chaque push sur `main`, GitHub Actions lance les tests puis publie la démo sur GitHub Pages (`.github/workflows/pages.yml`).
+La démo importe le paquet publié sur npm. Avec `npm run dev`, cette adresse est remplacée par `dist/index.js`, c'est-à-dire le fichier qui sera publié : la démo locale et la démo en ligne utilisent donc exactement le même composant.
 
-## Publier sur npm
+## Publication sur npm
 
 ```bash
 npm login
-npm publish        # lance d'abord les tests et le build (prepublishOnly)
+npm publish
 ```
 
-Pour publier automatiquement à chaque *release* GitHub, ajoutez un secret `NPM_TOKEN` (un token « Automation » créé sur npmjs.com) dans les réglages du dépôt. Le workflow `.github/workflows/publish.yml` s'occupe du reste. **Ne mettez jamais de token directement dans le code.**
+`npm publish` lance d'abord les vérifications et le build. Seuls le dossier `dist/`, le `README.md`, la `LICENSE` et le `package.json` sont publiés.
+
+Pour une nouvelle version, augmentez le numéro avec `npm version patch` (ou `minor`, `major`) et mettez à jour ce numéro dans `demo/index.html`. Une vérification automatique signale un oubli.
+
+## Mise en ligne de la démonstration
+
+La démonstration tient dans un seul fichier, `demo/index.html`, qui charge le composant depuis npm (via le CDN jsDelivr).
+
+1. Publiez d'abord le paquet sur npm (voir ci-dessus).
+2. Déposez `demo/index.html` sur n'importe quel hébergement de pages statiques : GitHub Pages, Netlify, Vercel…
+3. Ajoutez l'adresse de la démo en haut de ce README.
 
 ## Structure du projet
 
 ```
 litha-cafe-loader/
 ├── src/
-│   ├── index.js          # le composant (JS, SVG et CSS dans un seul fichier)
+│   ├── index.js          # le composant
 │   └── index.d.ts        # types TypeScript
-├── test/
-│   └── loader.test.js    # tests automatisés
 ├── demo/
 │   └── index.html        # page de démonstration
 ├── scripts/
-│   ├── build.mjs         # build esbuild
-│   └── serve.mjs         # serveur local de la démo
-├── .github/workflows/    # CI, déploiement de la démo, publication npm
+│   ├── build.mjs         # construction du paquet
+│   └── serve.mjs         # serveur local de la démonstration
+├── test/
+│   └── loader.test.js    # vérifications automatiques
 ├── package.json
+├── LICENSE
 └── README.md
 ```
 

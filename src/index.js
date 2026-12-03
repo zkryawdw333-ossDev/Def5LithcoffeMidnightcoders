@@ -8,60 +8,24 @@ const STYLE_ID = 'lcl-styles';
 const GLASS_TOP = 120;
 const GLASS_BOTTOM = 190;
 const GLASS_HEIGHT = GLASS_BOTTOM - GLASS_TOP;
-
-/** Boissons disponibles : hauteur de remplissage finale et couches (de haut en bas). */
-export const DRINKS = {
-  espresso: {
-    name: 'espresso',
-    fill: 0.5,
-    layers: [['#c68a4f', 5], ['#3a2012', GLASS_HEIGHT]],
-  },
-  lungo: {
-    name: 'café long',
-    fill: 0.85,
-    layers: [['#b77b45', 4], ['#5a321b', GLASS_HEIGHT]],
-  },
-  cappuccino: {
-    name: 'cappuccino',
-    fill: 0.93,
-    layers: [['#f7eedf', 12], ['#d9b48a', 14], ['#4a2a16', GLASS_HEIGHT]],
-  },
-};
-
-export const DEFAULT_MESSAGES = [
-  'Mouture des grains en cours…',
-  'Préchauffage de la machine…',
-  'Tassage du café avec amour…',
-  'Extraction de l’espresso parfait…',
-  'Les données infusent tranquillement…',
-  'Négociation avec le serveur autour d’un café…',
-  'Ajout d’une touche de crema…',
-  'Presque prêt, ne soufflez pas sur l’écran…',
-];
+const FULL_LEVEL = 0.9; // hauteur du café dans le verre plein
+const COFFEE = '#4a2a16';
+const FADE_MS = 250;
+const FILL_MS = 450;
 
 const DEFAULT_LABELS = {
   title: 'Préparation de votre café',
-  ready: 'Votre {drink} est prêt !',
-  button: 'Déguster',
+  message: 'Chargement en cours, profitez de la pause…',
+  ready: 'Votre café est prêt !',
+  close: 'Fermer',
   progress: 'Chargement',
-  loadingAnnouncement: 'Chargement en cours',
 };
 
 const DEFAULTS = {
-  drink: 'espresso',
-  messages: DEFAULT_MESSAGES,
-  messageInterval: 2600,
   labels: {},
   colors: {},
   autoClose: true,
   readyDelay: 1400,
-  dismissible: false,
-  sound: false,
-  reducedMotion: 'auto',
-  container: null,
-  zIndex: 2147483000,
-  onReady: null,
-  onClose: null,
 };
 
 const COLOR_VARS = {
@@ -74,45 +38,33 @@ const COLOR_VARS = {
 
 const CSS = `
 .lcl{--lcl-primary:#2b1a12;--lcl-accent:#a5582a;--lcl-bg:#fffaf3;--lcl-text:#2b1a12;--lcl-overlay:rgba(24,14,9,.55);--lcl-metal:#a9b0b8;
-position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;
-background:var(--lcl-overlay);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:lcl-fade .25s ease-out both}
+position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;
+background:var(--lcl-overlay);animation:lcl-fade .25s ease-out both}
 .lcl *,.lcl *::before,.lcl *::after{box-sizing:border-box}
 .lcl--closing{animation:lcl-fade .25s ease-in reverse both}
-.lcl-card{width:min(100%,340px);background:var(--lcl-bg);color:var(--lcl-text);border-radius:20px;padding:24px 24px 20px;text-align:center;
-font:400 15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.28);animation:lcl-pop .35s cubic-bezier(.2,.9,.3,1.2) both;outline:none}
+.lcl-card{width:min(100%,340px);max-height:100%;overflow:auto;background:var(--lcl-bg);color:var(--lcl-text);border-radius:20px;padding:24px 24px 20px;text-align:center;
+font:400 15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.28);outline:none}
 .lcl-card:focus-visible{box-shadow:0 0 0 3px var(--lcl-accent),0 24px 60px rgba(0,0,0,.28)}
 .lcl-visual{width:min(100%,220px);margin:0 auto}
 .lcl-visual svg{display:block;width:100%;height:auto}
-.lcl-title{margin:12px 0 4px;font-size:18px;font-weight:700;letter-spacing:-.01em}
-.lcl-message{margin:0;min-height:2.9em;font-size:14px;opacity:.8}
+.lcl-title{margin:12px 0 4px;font-size:18px;font-weight:700}
+.lcl-message{margin:0;font-size:14px}
 .lcl-percent{margin:6px 0 0;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--lcl-accent);min-height:1.45em}
-.lcl-button{margin-top:12px;border:0;border-radius:999px;padding:10px 22px;font:inherit;font-size:15px;font-weight:600;line-height:1;cursor:pointer;
-background:var(--lcl-accent);color:#fff;transition:transform .15s,filter .15s}
-.lcl-button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.lcl--ready .lcl-message,.lcl--ready .lcl-percent{display:none}
+.lcl-button{margin-top:12px;border:0;border-radius:999px;padding:10px 22px;font:inherit;font-size:15px;font-weight:600;line-height:1;cursor:pointer;background:var(--lcl-accent);color:#fff}
 .lcl-button:focus-visible{outline:3px solid var(--lcl-primary);outline-offset:2px}
 .lcl-button[hidden]{display:none}
-.lcl--ready .lcl-message,.lcl--ready .lcl-percent{display:none}
 .lcl-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .lcl-liquid{transition:transform .45s ease-out}
 .lcl-stream{stroke-dasharray:5 3;animation:lcl-flow .35s linear infinite;transition:opacity .3s}
-.lcl:not(.lcl--pouring) .lcl-stream{opacity:0}
-.lcl-led{transition:fill .3s}
-.lcl--pouring .lcl-led{fill:#7bd88f;animation:lcl-blink 1.2s ease-in-out infinite}
-.lcl-steam path{opacity:0}
-.lcl--ready .lcl-steam path{animation:lcl-steam 2.4s ease-out infinite}
-.lcl--ready .lcl-steam path:nth-child(2){animation-delay:.6s}
-.lcl--ready .lcl-steam path:nth-child(3){animation-delay:1.2s}
-.lcl--reduced,.lcl--reduced .lcl-card,.lcl--reduced.lcl--closing{animation:none}
-.lcl--reduced .lcl-liquid,.lcl--reduced .lcl-stream{transition:none}
-.lcl--reduced .lcl-stream{animation:none;stroke-dasharray:none}
-.lcl--reduced.lcl--pouring .lcl-led{animation:none}
-.lcl--reduced.lcl--ready .lcl-steam path{animation:none;opacity:.45}
-.lcl--reduced .lcl-button{transition:none}
+.lcl--ready .lcl-stream{opacity:0}
 @keyframes lcl-fade{from{opacity:0}to{opacity:1}}
-@keyframes lcl-pop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes lcl-flow{from{stroke-dashoffset:8}to{stroke-dashoffset:0}}
-@keyframes lcl-blink{50%{opacity:.35}}
-@keyframes lcl-steam{0%{opacity:0;transform:translateY(6px)}30%{opacity:.7}100%{opacity:0;transform:translateY(-14px)}}
+@media (prefers-reduced-motion:reduce){
+.lcl,.lcl--closing{animation:none}
+.lcl-liquid,.lcl-stream{transition:none}
+.lcl-stream{animation:none;stroke-dasharray:none}
+}
 `;
 
 let instanceCount = 0;
@@ -127,106 +79,34 @@ function injectStyles(doc) {
   (doc.head || doc.documentElement).appendChild(style);
 }
 
-function clamp(value, min, max) {
-  return Math.min(max, Math.max(min, value));
-}
-
 function prefersReducedMotion() {
   try {
-    return !!(typeof window !== 'undefined' && window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   } catch (_) {
     return false;
   }
 }
 
-function buildSvg(uid, drink) {
-  let offset = 0;
-  const layers = drink.layers.map(([color, height]) => {
-    const rect = `<rect x="50" y="${GLASS_BOTTOM + offset}" width="80" height="${height}" fill="${color}"/>`;
-    offset += height;
-    return rect;
-  }).join('');
-
+function buildSvg(uid) {
   return `<svg viewBox="0 0 200 215" aria-hidden="true" focusable="false">
 <defs><clipPath id="lcl-glass-${uid}"><polygon points="62,${GLASS_TOP} 118,${GLASS_TOP} 112,${GLASS_BOTTOM} 68,${GLASS_BOTTOM}"/></clipPath></defs>
 <rect x="24" y="196" width="152" height="13" rx="5" fill="var(--lcl-primary)"/>
 <rect x="44" y="192" width="92" height="5" rx="2" fill="var(--lcl-metal)"/>
 <rect x="136" y="16" width="36" height="184" rx="12" fill="var(--lcl-primary)"/>
 <rect x="24" y="16" width="148" height="64" rx="16" fill="var(--lcl-primary)"/>
-<rect x="30" y="22" width="100" height="4" rx="2" fill="#fff" opacity=".12"/>
 <text x="76" y="50" text-anchor="middle" fill="var(--lcl-bg)" font-family="system-ui,sans-serif" font-size="17" font-weight="800" letter-spacing="3">LITHA</text>
 <text x="76" y="64" text-anchor="middle" fill="var(--lcl-accent)" font-family="system-ui,sans-serif" font-size="8" font-weight="700" letter-spacing="2.6">ESPRESSO</text>
 <circle cx="152" cy="38" r="6" fill="var(--lcl-accent)"/>
-<circle class="lcl-led" cx="152" cy="58" r="3.2" fill="#6b5a50"/>
 <rect x="68" y="80" width="44" height="9" rx="3" fill="var(--lcl-metal)"/>
 <rect x="108" y="83" width="30" height="6" rx="3" fill="var(--lcl-primary)"/>
 <rect x="79" y="89" width="5" height="7" rx="1.5" fill="var(--lcl-metal)"/>
 <rect x="96" y="89" width="5" height="7" rx="1.5" fill="var(--lcl-metal)"/>
-<line class="lcl-stream" x1="81.5" y1="96" x2="81.5" y2="${GLASS_BOTTOM}" stroke="${drink.layers[drink.layers.length - 1][0]}" stroke-width="2.6" stroke-linecap="round"/>
-<line class="lcl-stream" x1="98.5" y1="96" x2="98.5" y2="${GLASS_BOTTOM}" stroke="${drink.layers[drink.layers.length - 1][0]}" stroke-width="2.6" stroke-linecap="round"/>
-<g clip-path="url(#lcl-glass-${uid})"><g class="lcl-liquid">${layers}</g></g>
+<line class="lcl-stream" x1="81.5" y1="96" x2="81.5" y2="${GLASS_BOTTOM}" stroke="${COFFEE}" stroke-width="2.6" stroke-linecap="round"/>
+<line class="lcl-stream" x1="98.5" y1="96" x2="98.5" y2="${GLASS_BOTTOM}" stroke="${COFFEE}" stroke-width="2.6" stroke-linecap="round"/>
+<g clip-path="url(#lcl-glass-${uid})"><rect class="lcl-liquid" x="50" y="${GLASS_BOTTOM}" width="80" height="${GLASS_HEIGHT}" fill="${COFFEE}"/></g>
 <path d="M60 118 L120 118 L113.5 ${GLASS_BOTTOM + 1} Q113 ${GLASS_BOTTOM + 3} 110.5 ${GLASS_BOTTOM + 3} L69.5 ${GLASS_BOTTOM + 3} Q67 ${GLASS_BOTTOM + 3} 66.5 ${GLASS_BOTTOM + 1} Z" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".9" stroke-width="2" stroke-linejoin="round"/>
 <path d="M66 126 L70.5 182" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/>
-<g class="lcl-steam" fill="none" stroke="var(--lcl-metal)" stroke-width="2.4" stroke-linecap="round">
-<path d="M78 112 q-4 -5 0 -10 q4 -5 0 -10"/><path d="M90 112 q-4 -5 0 -10 q4 -5 0 -10"/><path d="M102 112 q-4 -5 0 -10 q4 -5 0 -10"/>
-</g>
-<ellipse cx="38" cy="190" rx="5" ry="3.4" fill="#5a321b" transform="rotate(-25 38 190)"/>
-<ellipse cx="149" cy="191" rx="5" ry="3.4" fill="#5a321b" transform="rotate(20 149 191)"/>
 </svg>`;
-}
-
-/** Petit son de percolation généré par Web Audio (aucun fichier à charger). */
-function createSound() {
-  const AudioCtx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
-  if (!AudioCtx) return null;
-  let ctx;
-  let source;
-  return {
-    start() {
-      try {
-        ctx = new AudioCtx();
-        const length = ctx.sampleRate * 2;
-        const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        let last = 0;
-        for (let i = 0; i < length; i++) {
-          last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; // bruit brun
-          data[i] = last * 3.5;
-        }
-        source = ctx.createBufferSource();
-        source.buffer = buffer;
-        source.loop = true;
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.value = 700;
-        const gain = ctx.createGain();
-        gain.gain.value = 0.18;
-        source.connect(filter).connect(gain).connect(ctx.destination);
-        source.start();
-      } catch (_) { /* son facultatif : on ignore les erreurs */ }
-    },
-    ding() {
-      if (!ctx) return;
-      try {
-        if (source) source.stop();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.frequency.value = 880;
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.8);
-      } catch (_) { /* ignore */ }
-    },
-    stop() {
-      try { if (source) source.stop(); } catch (_) { /* déjà arrêté */ }
-      if (ctx) setTimeout(() => ctx.close().catch(() => {}), 900);
-      ctx = null;
-      source = null;
-    },
-  };
 }
 
 export class CoffeeLoader {
@@ -242,6 +122,7 @@ export class CoffeeLoader {
     this._fakeProgress = 0;
     this._timers = [];
     this._closePromise = null;
+    this._resolveClose = null;
     this._onKeyDown = this._onKeyDown.bind(this);
   }
 
@@ -255,33 +136,30 @@ export class CoffeeLoader {
     return this._progress;
   }
 
-  /** Ouvre la modale et lance la préparation du café. */
+  /** Ouvre la modale et lance l'écoulement du café. */
   start() {
     if (this._state !== 'idle' || typeof document === 'undefined') return this;
     const o = this.options;
     const doc = document;
     injectStyles(doc);
 
-    this._drink = DRINKS[o.drink] || DRINKS.espresso;
     this._labels = { ...DEFAULT_LABELS, ...o.labels };
-    this._reduced = o.reducedMotion === 'auto' ? prefersReducedMotion() : !!o.reducedMotion;
+    this._reduced = prefersReducedMotion();
     this._progress = null;
     this._fakeProgress = 0;
-    this._messageIndex = 0;
     this._previousFocus = doc.activeElement;
 
     const root = doc.createElement('div');
-    root.className = 'lcl lcl--pouring' + (this._reduced ? ' lcl--reduced' : '');
-    root.style.zIndex = String(o.zIndex);
+    root.className = 'lcl';
     for (const [key, cssVar] of Object.entries(COLOR_VARS)) {
-      if (o.colors[key]) root.style.setProperty(cssVar, o.colors[key]);
+      if (o.colors && o.colors[key]) root.style.setProperty(cssVar, o.colors[key]);
     }
 
     const titleId = `lcl-title-${this._uid}`;
     const msgId = `lcl-msg-${this._uid}`;
     root.innerHTML = `
 <div class="lcl-card" role="dialog" aria-modal="true" aria-labelledby="${titleId}" aria-describedby="${msgId}" tabindex="-1">
-  <div class="lcl-visual" role="progressbar" aria-valuemin="0" aria-valuemax="100">${buildSvg(this._uid, this._drink)}</div>
+  <div class="lcl-visual" role="progressbar" aria-valuemin="0" aria-valuemax="100">${buildSvg(this._uid)}</div>
   <h2 class="lcl-title" id="${titleId}"></h2>
   <p class="lcl-message" id="${msgId}"></p>
   <p class="lcl-percent" aria-hidden="true"></p>
@@ -294,51 +172,35 @@ export class CoffeeLoader {
     this._bar = root.querySelector('.lcl-visual');
     this._liquid = root.querySelector('.lcl-liquid');
     this._titleEl = root.querySelector('.lcl-title');
-    this._msgEl = root.querySelector('.lcl-message');
     this._percentEl = root.querySelector('.lcl-percent');
     this._button = root.querySelector('.lcl-button');
     this._live = root.querySelector('.lcl-sr');
 
     this._titleEl.textContent = this._labels.title;
+    root.querySelector('.lcl-message').textContent = this._labels.message;
     this._bar.setAttribute('aria-label', this._labels.progress);
-    this._button.textContent = this._labels.button;
+    this._button.textContent = this._labels.close;
     this._button.addEventListener('click', () => this.close());
 
-    const messages = Array.isArray(o.messages) && o.messages.length ? o.messages : DEFAULT_MESSAGES;
-    this._messages = messages;
-    this._msgEl.textContent = messages[0];
-    if (messages.length > 1 && o.messageInterval > 0) {
-      this._every(o.messageInterval, () => {
-        if (this._state !== 'loading' || this._customMessage) return;
-        this._messageIndex = (this._messageIndex + 1) % messages.length;
-        this._msgEl.textContent = messages[this._messageIndex];
-      });
-    }
-
-    // Mode indéterminé : le verre se remplit doucement vers 90 % sans jamais l'atteindre.
+    // Durée indéterminée : le verre se remplit doucement vers 90 % sans jamais l'atteindre.
     const startedAt = Date.now();
-    this._every(this._reduced ? 1000 : 200, () => {
+    this._timers.push(setInterval(() => {
       if (this._state !== 'loading' || this._progress !== null) return;
       this._fakeProgress = 90 * (1 - Math.exp(-(Date.now() - startedAt) / 6000));
       this._render();
-    });
+    }, this._reduced ? 1000 : 200));
 
     if (openCount++ === 0) {
       savedOverflow = doc.body.style.overflow;
       doc.body.style.overflow = 'hidden';
     }
-    (o.container || doc.body).appendChild(root);
+    doc.body.appendChild(root);
     doc.addEventListener('keydown', this._onKeyDown, true);
 
     this._state = 'loading';
     this._render();
-    this._announce(this._labels.loadingAnnouncement);
+    this._announce(this._labels.message);
     try { this._card.focus({ preventScroll: true }); } catch (_) { this._card.focus(); }
-
-    if (o.sound) {
-      this._sound = createSound();
-      if (this._sound) this._sound.start();
-    }
     return this;
   }
 
@@ -348,52 +210,31 @@ export class CoffeeLoader {
    */
   setProgress(value) {
     const n = Number(value);
-    if (!Number.isFinite(n)) return this;
-    this._progress = clamp(n, 0, 100);
+    if (value === null || value === '' || !Number.isFinite(n)) return this;
+    this._progress = Math.min(100, Math.max(0, n));
     if (this._state === 'loading') this._render();
     return this;
   }
 
-  /** Remplace temporairement les messages qui défilent par un message personnalisé. */
-  setMessage(text) {
-    this._customMessage = text != null && text !== '';
-    if (this._msgEl) {
-      this._msgEl.textContent = this._customMessage ? String(text) : this._messages[this._messageIndex];
-    }
-    return this;
-  }
-
   /**
-   * Termine le chargement : le verre se remplit, le café est servi, puis la modale se ferme
-   * (automatiquement, ou via le bouton « Déguster » si `autoClose: false`).
+   * Termine le chargement : le verre se remplit, le café est prêt, puis la modale se ferme
+   * (automatiquement, ou via le bouton « Fermer » si `autoClose: false`).
    * @returns {Promise<void>} résolue quand la modale est fermée
    */
   stop() {
     if (this._state === 'idle') return Promise.resolve();
-    if (this._state !== 'loading') return this._closePromise || Promise.resolve();
+    if (this._state !== 'loading') return this._closePromise;
 
     this._state = 'ready';
     this._progress = 100;
     this._clearTimers();
     this._render();
+    this._closePromise = new Promise((resolve) => { this._resolveClose = resolve; });
 
-    let resolveClose;
-    this._closePromise = new Promise((resolve) => { resolveClose = resolve; });
-    this._resolveClose = resolveClose;
-
-    const fillTime = this._reduced ? 0 : 450;
-    this._later(fillTime, () => {
-      if (this._state !== 'ready') return;
-      const readyText = this._labels.ready.replace('{drink}', this._drink.name);
-      this._root.classList.remove('lcl--pouring');
+    this._later(this._reduced ? 0 : FILL_MS, () => {
       this._root.classList.add('lcl--ready');
-      this._titleEl.textContent = readyText;
-      this._msgEl.textContent = '';
-      this._percentEl.textContent = '';
-      this._announce(readyText);
-      if (this._sound) this._sound.ding();
-      if (typeof this.options.onReady === 'function') this.options.onReady();
-
+      this._titleEl.textContent = this._labels.ready;
+      this._announce(this._labels.ready);
       if (this.options.autoClose) {
         this._later(this.options.readyDelay, () => this.close());
       } else {
@@ -404,117 +245,71 @@ export class CoffeeLoader {
     return this._closePromise;
   }
 
-  /** Ferme immédiatement la modale, sans attendre que le café soit servi. */
+  /** Ferme immédiatement la modale. */
   close() {
-    if (this._state === 'idle' || this._state === 'closing') return this._closePromise || Promise.resolve();
+    if (this._state === 'idle') return Promise.resolve();
+    if (this._state === 'closing') return this._closePromise;
     if (!this._closePromise) {
       this._closePromise = new Promise((resolve) => { this._resolveClose = resolve; });
     }
+    const promise = this._closePromise;
     this._state = 'closing';
     this._clearTimers();
-    if (this._sound) { this._sound.stop(); this._sound = null; }
     this._root.classList.add('lcl--closing');
 
     const finish = () => {
       document.removeEventListener('keydown', this._onKeyDown, true);
-      if (this._root && this._root.parentNode) this._root.parentNode.removeChild(this._root);
+      if (this._root.parentNode) this._root.parentNode.removeChild(this._root);
       if (--openCount === 0) document.body.style.overflow = savedOverflow;
       const prev = this._previousFocus;
       if (prev && typeof prev.focus === 'function' && document.contains(prev)) {
         try { prev.focus({ preventScroll: true }); } catch (_) { prev.focus(); }
       }
+      const resolve = this._resolveClose;
       this._root = null;
       this._state = 'idle';
-      this._customMessage = false;
-      const resolve = this._resolveClose;
       this._closePromise = null;
       this._resolveClose = null;
-      if (typeof this.options.onClose === 'function') this.options.onClose();
-      if (resolve) resolve();
+      resolve();
     };
-    const promise = this._closePromise;
     if (this._reduced) finish();
-    else setTimeout(finish, 250);
+    else setTimeout(finish, FADE_MS);
     return promise;
   }
 
-  /** Alias de `close()`. */
-  destroy() {
-    return this.close();
-  }
-
-  /**
-   * Affiche le loader le temps qu'une promesse se résolve.
-   * @template T
-   * @param {Promise<T> | (() => Promise<T>)} task
-   * @param {import('./index').CoffeeLoaderOptions} [options]
-   * @returns {Promise<T>}
-   */
-  static async wrap(task, options) {
-    const loader = new CoffeeLoader(options).start();
-    try {
-      const result = await (typeof task === 'function' ? task(loader) : task);
-      await loader.stop();
-      return result;
-    } catch (error) {
-      await loader.close();
-      throw error;
-    }
-  }
-
   _render() {
-    if (!this._root) return;
     const value = this._progress !== null ? this._progress : this._fakeProgress;
-    const level = (value / 100) * this._drink.fill * GLASS_HEIGHT;
+    const level = (value / 100) * FULL_LEVEL * GLASS_HEIGHT;
     this._liquid.style.transform = `translateY(${-level.toFixed(2)}px)`;
     if (this._progress !== null) {
       const rounded = Math.round(this._progress);
       this._bar.setAttribute('aria-valuenow', String(rounded));
       this._bar.setAttribute('aria-valuetext', `${rounded} %`);
-      if (this._state === 'loading') this._percentEl.textContent = `${rounded} %`;
-    } else {
-      this._bar.removeAttribute('aria-valuenow');
-      this._bar.removeAttribute('aria-valuetext');
+      this._percentEl.textContent = `${rounded} %`;
     }
   }
 
   _announce(text) {
-    if (!this._live) return;
-    this._live.textContent = '';
-    this._later(50, () => { if (this._live) this._live.textContent = text; }, true);
+    const live = this._live;
+    live.textContent = '';
+    setTimeout(() => { live.textContent = text; }, 50);
   }
 
   _onKeyDown(event) {
-    if (!this._root) return;
-    if (event.key === 'Escape' && this.options.dismissible) {
-      event.preventDefault();
-      this.close();
-    } else if (event.key === 'Tab') {
-      // Piège à focus : le focus reste dans la modale.
-      event.preventDefault();
-      const target = this._button.hidden ? this._card : this._button;
-      target.focus();
-    }
+    if (event.key !== 'Tab') return;
+    // Le focus reste dans la modale tant qu'elle est ouverte.
+    event.preventDefault();
+    (this._button.hidden ? this._card : this._button).focus();
   }
 
-  _every(ms, fn) {
-    this._timers.push(setInterval(fn, ms));
-  }
-
-  _later(ms, fn, keep) {
-    const id = setTimeout(fn, ms);
-    if (!keep) this._timers.push(id);
+  _later(ms, fn) {
+    this._timers.push(setTimeout(fn, ms));
   }
 
   _clearTimers() {
     this._timers.forEach((id) => { clearInterval(id); clearTimeout(id); });
     this._timers = [];
   }
-}
-
-/** Raccourci : `createCoffeeLoader(options).start()`. */
-export function createCoffeeLoader(options) {
-  return new CoffeeLoader(options);
 }
 
 export default CoffeeLoader;
