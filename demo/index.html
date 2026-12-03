@@ -153,8 +153,25 @@ await loader.stop();         // le café est prêt, la fenêtre disparaît</code
     <div class="wrap">Nuit de l’Info 2026 — défi « Litha Coffee Loading » proposé par Litha Espresso Chartres. Code sous licence MIT.</div>
   </footer>
 
+  <div id="load-error" role="alert" hidden style="position:fixed;left:16px;right:16px;bottom:16px;max-width:640px;margin:0 auto;background:#fff;border:2px solid #a5582a;border-radius:12px;padding:14px 18px;box-shadow:0 10px 30px rgba(0,0,0,.15);font-size:15px;z-index:10">
+    <strong>Le composant n’a pas pu être chargé.</strong><br>
+    Le paquet <code>litha-cafe-loader</code> n’est pas encore publié sur npm, ou la page a été ouverte par un double-clic.
+    Dans le dossier du projet, lancez <code>npm install</code> puis <code>npm run dev</code>, et ouvrez <a href="http://localhost:5173">http://localhost:5173</a>.
+  </div>
+
   <script type="module">
-    import { CoffeeLoader } from 'litha-cafe-loader';
+    // Le composant vient du paquet npm publié. Tant qu'il ne l'est pas,
+    // la démo utilise le même fichier construit localement (dist/index.js).
+    let CoffeeLoader;
+    try {
+      ({ CoffeeLoader } = await import('litha-cafe-loader'));
+    } catch {
+      try {
+        ({ CoffeeLoader } = await import('../dist/index.js'));
+      } catch {
+        document.getElementById('load-error').hidden = false;
+      }
+    }
 
     const DEFAULT_TITLE = 'Préparation de votre café';
     const form = document.getElementById('config');
@@ -201,6 +218,7 @@ await loader.stop();         // le café est prêt, la fenêtre disparaît</code
     // Simule une tâche : attente simple, ou progression irrégulière comme un téléchargement.
     async function run(c) {
       statusEl.textContent = '';
+      if (!CoffeeLoader) { document.getElementById('load-error').hidden = false; return; }
       const loader = new CoffeeLoader(optionsFrom(c)).start();
       const total = c.duration * 1000;
       if (c.mode === 'progress') {

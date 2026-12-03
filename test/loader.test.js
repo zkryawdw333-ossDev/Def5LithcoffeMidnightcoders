@@ -177,5 +177,5 @@ test('la démo importe la version du paquet déclarée dans package.json', () =>
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url)));
   const html = readFileSync(new URL('../demo/index.html', import.meta.url), 'utf8');
   assert.ok(html.includes(`npm/litha-cafe-loader@${pkg.version}/dist/index.js`));
-  assert.match(html, /import \{ CoffeeLoader \} from 'litha-cafe-loader'/);
+  assert.match(html, /await import\('litha-cafe-loader'\)/);
 });
