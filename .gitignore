@@ -1,5 +1,6 @@
 # Dépendances
 node_modules/
+.npm-cache/
 
 # Fichiers générés par les builds (paquet et application)
 dist/
@@ -14,8 +15,21 @@ pnpm-debug.log*
 # Secrets et configuration locale
 .env
 .env.*
-!.env.example
 .npmrc
+.netrc
+_netrc
+.git-credentials
+.secrets/
+secrets/
+credentials.json
+service-account*.json
+recovery-codes*
+backup-codes*
+tokens.txt
+*.pem
+*.key
+*.pfx
+*.p12
 
 # Couverture de tests
 coverage/
@@ -26,6 +40,12 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+*.tmp
+*.temp
+*.log
+.tmp/
+tmp/
+temp/
 
 # Vercel
 .vercel/

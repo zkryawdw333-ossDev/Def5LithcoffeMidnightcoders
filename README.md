@@ -6,7 +6,7 @@ Un composant JavaScript qui affiche, pendant le chargement d'une application web
 
 Projet réalisé pour la **Nuit de l'Info 2026**, dans le cadre du défi proposé par **Litha Espresso Chartres**.
 
-- 🔗 **Démonstration en ligne** : *(adresse Vercel à compléter après le déploiement)*
+- ☕ **Démonstration locale** : [Le Comptoir Litha Espresso](#application-de-démonstration)
 - 📦 **Paquet npm** : [`litha-cafe-loader`](https://www.npmjs.com/package/litha-cafe-loader)
 
 ---
@@ -183,8 +183,8 @@ Les couleurs existent aussi sous forme de **variables CSS**, que vous pouvez mod
 ## Développement
 
 ```bash
-git clone https://github.com/moktar222/litha-cafe-loader.git
-cd litha-cafe-loader
+git clone https://github.com/zkryawdw333-ossDev/coffa-.git
+cd coffa-
 npm install          # outils de développement du paquet
 npm test             # vérifications automatiques
 npm run build        # construit le paquet dans dist/
@@ -200,13 +200,13 @@ npm run build        # construit le paquet dans dist/
 
 Le dossier `site/` contient l'application de démonstration, faite avec **React** et **Vite**. Elle utilise le vrai composant du paquet : aucune animation n'y est recopiée.
 
-Tant que le paquet n'est pas publié sur npm, l'application l'utilise en local grâce à la dépendance `"litha-cafe-loader": "file:.."` dans `site/package.json`. Le paquet est reconstruit automatiquement avant chaque lancement et chaque build de l'application.
+Le Comptoir utilise la version `1.0.0` de `litha-cafe-loader` installée depuis le registre npm. Choisissez une boisson et lancez sa préparation pour voir la machine en action.
 
 ### Lancer l'application en local
 
 ```bash
-npm install                  # à la racine : outils du paquet
-npm install --prefix site    # dépendances de l'application
+npm ci                       # à la racine : outils du paquet
+npm ci --prefix site         # dépendances de l'application
 npm run demo                 # http://localhost:5173
 ```
 
@@ -217,7 +217,7 @@ npm run build --prefix site  # résultat dans site/dist/
 npm run preview --prefix site
 ```
 
-La version compilée, `site/dist/index.html`, s'ouvre aussi d'un simple double-clic. En revanche, `site/index.html` est le fichier **source** : ouvert directement, il affiche seulement un message expliquant comment lancer l'application.
+Ouvrez l'adresse indiquée par Vite dans le terminal. Le fichier `site/index.html` est le point d'entrée source.
 
 ### Ce que l'application permet de tester
 
@@ -238,11 +238,9 @@ npm publish
 
 Pour une nouvelle version : `npm version patch` (ou `minor`, `major`), puis `npm publish`.
 
-Une fois le paquet publié, l'application peut utiliser la version du registre : dans `site/package.json`, remplacez `"file:.."` par `"^1.0.0"`, puis relancez `npm install --prefix site`.
-
 ## Déploiement sur Vercel
 
-Le fichier `vercel.json`, à la racine, configure tout : installation du paquet et de l'application, build, puis publication de `site/dist`.
+Le fichier `vercel.json` configure l'installation, le build et la sortie `site/dist`. Les déploiements automatiques sur les push Git sont désactivés.
 
 1. Envoyez le projet sur GitHub.
 2. Sur [vercel.com](https://vercel.com), choisissez **Add New → Project**, puis importez le dépôt `litha-cafe-loader`.

@@ -2,18 +2,16 @@
   "name": "litha-cafe-loader-site",
   "private": true,
   "version": "1.0.0",
-  "description": "Application de démonstration du paquet litha-cafe-loader (React + Vite).",
+  "description": "Comptoir de dégustation Litha Espresso.",
   "type": "module",
   "scripts": {
-    "predev": "npm run build --prefix ..",
     "dev": "vite",
-    "prebuild": "npm run build --prefix ..",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
-    "litha-cafe-loader": "file:..",
+    "litha-cafe-loader": "1.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

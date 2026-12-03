@@ -3,33 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Litha Coffee Loading — le loader machine à café</title>
-    <meta name="description" content="Testez litha-cafe-loader : un loader JavaScript où une machine Litha Espresso remplit un verre de café pendant le chargement. Défi Nuit de l'Info 2026." />
-    <meta name="theme-color" content="#d6bf98" />
+    <meta name="description" content="Choisissez votre café et suivez sa préparation au comptoir Litha Espresso." />
+    <meta name="theme-color" content="#101419" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Le Comptoir — Litha Espresso</title>
   </head>
   <body>
-    <div id="root">
-      <!-- Remplacé par l'application dès que React démarre. Visible seulement si la page
-           a été ouverte sans serveur (double-clic sur ce fichier source). -->
-      <div class="boot-help" role="alert">
-        <h1>Cette page doit être lancée avec Vite</h1>
-        <p>Vous avez ouvert le fichier <strong>source</strong> de l’application. Le navigateur ne peut pas lire son code React directement.</p>
-        <p>Dans un terminal, à la racine du projet&nbsp;:</p>
-        <pre>npm install
-npm install --prefix site
-npm run demo</pre>
-        <p>puis ouvrez <a href="http://localhost:5173">http://localhost:5173</a>.</p>
-        <p>Pour une version à ouvrir d’un double-clic, lancez <code>npm run build --prefix site</code>, puis ouvrez <code>site/dist/index.html</code>.</p>
-      </div>
-    </div>
-    <style>
-      /* Le message n'apparaît qu'après 1,5 s : en temps normal, React l'a déjà remplacé. */
-      .boot-help { max-width: 40rem; margin: 10vh auto; padding: 0 24px; font: 17px/1.6 system-ui, sans-serif; color: #2a1a10; opacity: 0; animation: boot-help-in 0.2s 1.5s forwards; }
-      .boot-help h1 { font-size: 1.8rem; line-height: 1.15; }
-      .boot-help pre { background: #2a1a10; color: #f2e6d0; padding: 14px 18px; border-radius: 10px; }
-      @keyframes boot-help-in { to { opacity: 1; } }
-    </style>
+    <div id="root"></div>
+    <noscript>Activez JavaScript pour accéder au comptoir.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
