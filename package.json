@@ -16,13 +16,13 @@
   ],
   "license": "MIT",
   "author": "moktar222",
-  "homepage": "https://moktar222.github.io/litha-cafe-loader/",
+  "homepage": "https://github.com/zkryawdw333-ossDev/coffa-#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/moktar222/litha-cafe-loader.git"
+    "url": "git+https://github.com/zkryawdw333-ossDev/coffa-.git"
   },
   "bugs": {
-    "url": "https://github.com/moktar222/litha-cafe-loader/issues"
+    "url": "https://github.com/zkryawdw333-ossDev/coffa-/issues"
   },
   "type": "module",
   "main": "./dist/index.cjs",

@@ -1,5 +1,6 @@
 # Dépendances
 node_modules/
+.npm-cache/
 
 # Fichiers générés par le build (npm run build)
 dist/
@@ -15,8 +16,11 @@ pnpm-debug.log*
 # Secrets et configuration locale
 .env
 .env.*
-!.env.example
 .npmrc
+*.pem
+*.key
+*.pfx
+*.p12
 
 # Couverture de tests
 coverage/
@@ -27,3 +31,5 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+*.tmp
+*.temp

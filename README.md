@@ -1,4 +1,4 @@
-# ☕ litha-cafe-loader
+# Litha Coffee Loader
 
 > Le temps de chargement devient une pause-café.
 
@@ -11,7 +11,7 @@ Projet réalisé pour la **Nuit de l'Info 2026**, dans le cadre du défi propos�
 ![dépendances](https://img.shields.io/badge/d%C3%A9pendances-0-2b1a12)
 ![licence](https://img.shields.io/badge/licence-MIT-2b1a12)
 
-**🔗 Démo en ligne : https://moktar222.github.io/litha-cafe-loader/**
+Pour lancer la démo en local, exécutez `npm run dev` puis ouvrez http://localhost:5173.
 
 ---
 
@@ -247,9 +247,9 @@ Le composant n'accède à `document` qu'au moment de `start()`, ce qui le rend c
 ## Développer le projet
 
 ```bash
-git clone https://github.com/moktar222/litha-cafe-loader.git
-cd litha-cafe-loader
-npm install        # installe esbuild et jsdom (dépendances de développement uniquement)
+git clone https://github.com/zkryawdw333-ossDev/coffa-.git
+cd coffa-
+npm ci             # installe esbuild et jsdom (dépendances de développement uniquement)
 npm test           # lance les tests automatisés
 npm run dev        # construit le paquet et lance la démo sur http://localhost:5173
 ```
@@ -260,7 +260,7 @@ npm run dev        # construit le paquet et lance la démo sur http://localhost:
 | `npm test` | Tests avec `node:test` et jsdom |
 | `npm run dev` | Build, puis serveur local de la démo (port modifiable avec `PORT=8080`) |
 
-À chaque push sur `main`, GitHub Actions lance les tests puis publie la démo sur GitHub Pages (`.github/workflows/pages.yml`).
+GitHub Actions exécute les tests et le build à chaque push sur `main` et à chaque pull request. Pour déployer la démo, sélectionnez GitHub Actions comme source dans les réglages Pages du dépôt, puis lancez le workflow `Tests et démo GitHub Pages` depuis l’onglet Actions.
 
 ## Publier sur npm
 
