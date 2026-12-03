@@ -24,7 +24,7 @@
     .hero { padding: 56px 0 40px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; }
     .hero h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 0 0 16px; letter-spacing: -.02em; }
     .hero p { color: var(--muted); font-size: 18px; margin: 0 0 24px; }
-    .tag { display: inline-block; background: var(--sand); color: var(--accent); font-weight: 700; font-size: 13px; padding: 4px 12px; border-radius: 999px; margin-bottom: 16px; }
+    .tag { display: inline-block; background: var(--sand); color: #8d4a25; font-weight: 700; font-size: 13px; padding: 4px 12px; border-radius: 999px; margin-bottom: 16px; }
     .btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 14px 26px; font: inherit; font-weight: 700; cursor: pointer; background: var(--brown); color: #fff; text-decoration: none; }
     .btn:hover { background: #452a1d; }
     .btn--ghost { background: transparent; color: var(--brown); border: 2px solid var(--line); }
@@ -41,8 +41,8 @@
     h2 { font-size: 28px; margin: 0 0 8px; letter-spacing: -.01em; }
     .lead { color: var(--muted); margin: 0 0 28px; }
     .panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-    fieldset { border: 0; padding: 0; margin: 0 0 20px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    fieldset { min-inline-size: 0; border: 0; padding: 0; margin: 0 0 20px; }
     legend, .label { font-weight: 700; font-size: 14px; margin-bottom: 8px; display: block; }
     .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .choice input { position: absolute; opacity: 0; }
@@ -51,7 +51,7 @@
     .choice input:checked + span { border-color: var(--accent); background: #fbefe4; }
     .choice input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; font-size: 15px; }
-    .row input[type=range] { flex: 1; max-width: 200px; accent-color: var(--accent); }
+    .row input[type=range] { flex: 1; min-width: 0; max-width: 200px; accent-color: var(--accent); }
     .row input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); }
     .row input[type=color] { width: 44px; height: 32px; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: #fff; }
     pre { margin: 0; background: var(--brown); color: #f4e9dc; border-radius: 12px; padding: 18px; overflow: auto; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
@@ -63,9 +63,13 @@
     .status { margin-top: 12px; font-size: 14px; color: var(--muted); min-height: 1.6em; }
     footer { border-top: 1px solid var(--line); padding: 28px 0; color: var(--muted); font-size: 14px; }
     @media (max-width: 800px) {
-      .hero, .grid { grid-template-columns: 1fr; }
+      .hero, .grid { grid-template-columns: minmax(0, 1fr); }
       .hero { padding-top: 32px; }
       nav a:not(:last-child) { display: none; }
+    }
+    @media (max-width: 380px) {
+      .install { flex-wrap: wrap; }
+      .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
     html { scroll-behavior: smooth; }
@@ -79,7 +83,7 @@
       <nav aria-label="Navigation principale">
         <a href="#essayer">Essayer</a>
         <a href="#utiliser">Utiliser</a>
-        <a href="https://github.com/zkryawdw333-ossDev/coffa-">GitHub</a>
+        <a href="https://github.com/zkryawdw333-ossDev/coffa-Midnight-LithaLoader">GitHub</a>
         <a href="https://www.npmjs.com/package/litha-cafe-loader">npm</a>
       </nav>
     </div>
@@ -131,7 +135,7 @@
           </form>
           <div>
             <div class="code-head"><span class="label">Code généré</span><button class="copy" type="button" id="copy-code" style="background:var(--sand);color:var(--brown)">Copier</button></div>
-            <pre><code id="code"></code></pre>
+            <pre tabindex="0" role="region" aria-label="Code généré"><code id="code"></code></pre>
           </div>
         </div>
       </div>
@@ -140,15 +144,15 @@
     <section id="utiliser">
       <div class="wrap">
         <h2>Intégration en 3 lignes</h2>
-        <p class="lead">Fonctionne en JavaScript pur, et donc avec React, Vue, Angular, Svelte… La documentation complète est dans le <a href="https://github.com/zkryawdw333-ossDev/coffa-#readme">README</a> du dépôt.</p>
+        <p class="lead">Le composant est utilisable en JavaScript pur. Le <a href="https://github.com/zkryawdw333-ossDev/coffa-Midnight-LithaLoader#readme">README</a> présente aussi des intégrations React, Vue et Angular.</p>
         <div class="grid">
-          <pre><code>import { CoffeeLoader } from 'litha-cafe-loader';
+          <pre tabindex="0" role="region" aria-label="Exemple de progression"><code>import { CoffeeLoader } from 'litha-cafe-loader';
 
 const loader = new CoffeeLoader({ drink: 'cappuccino' });
 loader.start();            // ouvre la modale
 loader.setProgress(60);    // progression réelle (facultatif)
 await loader.stop();       // café servi, la modale se ferme</code></pre>
-          <pre><code>// Le plus simple : envelopper une promesse
+          <pre tabindex="0" role="region" aria-label="Exemples de chargement et d’intégration HTML"><code>// Le plus simple : envelopper une promesse
 const data = await CoffeeLoader.wrap(
   fetch('/api/commandes').then((r) =&gt; r.json())
 );
@@ -210,35 +214,53 @@ new LithaCafeLoader.CoffeeLoader().start();</code></pre>
     function renderCode() {
       const c = readConfig();
       durationOut.textContent = `${c.duration} s`;
-      const opts = JSON.stringify(optionsFrom(c), null, 2).replace(/"(\w+)":/g, '$1:').replace(/"/g, "'");
+      const opts = JSON.stringify(optionsFrom(c), null, 2);
       const body = c.mode === 'progress'
-        ? `xhr.upload.onprogress = (e) => {\n  loader.setProgress((e.loaded / e.total) * 100);\n};\nxhr.onload = () => loader.stop();`
-        : `await fetch('/api/donnees');\nawait loader.stop();`;
-      codeEl.textContent = `import { CoffeeLoader } from 'litha-cafe-loader';\n\nconst loader = new CoffeeLoader(${opts});\nloader.start();\n\n${body}`;
+        ? `for (let progress = 0; progress <= 100 && loader.isOpen; progress += 5) {\n  loader.setProgress(progress);\n  await pause(${c.duration * 50});\n}`
+        : `await pause(${c.duration * 1000});`;
+      codeEl.textContent = `import { CoffeeLoader } from 'litha-cafe-loader';\n\nconst pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\nconst loader = new CoffeeLoader(${opts}).start();\n\n${body}\nawait loader.stop();`;
     }
 
-    // Simule une tâche : attente simple, ou progression irrégulière comme un vrai téléchargement.
+    let loading = false;
+
+    // Simule une tâche dont la durée ou la progression est connue.
     async function run(c) {
-      const loader = new CoffeeLoader({ ...optionsFrom(c) }).start();
-      const total = c.duration * 1000;
-      if (c.mode === 'progress') {
-        let progress = 0;
-        while (progress < 100) {
-          await sleep(150 + Math.random() * 250);
-          progress = Math.min(100, progress + (Math.random() * 2 + 0.3) * (100 * 280 / total));
-          loader.setProgress(progress);
-          if (progress > 45 && progress < 60) loader.setMessage('Réception des données…');
-          else loader.setMessage(null);
+      if (loading) return;
+      loading = true;
+      statusEl.textContent = '';
+      let cancelled = false;
+      let ready = false;
+      const loader = new CoffeeLoader({
+        ...optionsFrom(c),
+        onReady: () => { ready = true; },
+        onClose: () => { cancelled = !ready; },
+      });
+      try {
+        loader.start();
+        const total = c.duration * 1000;
+        const start = performance.now();
+        if (c.mode === 'progress') loader.setProgress(0);
+        while (loader.isOpen && performance.now() - start < total) {
+          await sleep(100);
+          if (!loader.isOpen) break;
+          const progress = Math.min(100, (performance.now() - start) / total * 100);
+          if (c.mode === 'progress') {
+            loader.setProgress(progress);
+            loader.setMessage(progress > 45 && progress < 60 ? 'Réception des données…' : null);
+          }
         }
-      } else {
-        await sleep(total);
+        if (loader.isOpen) await loader.stop();
+        statusEl.textContent = cancelled
+          ? 'Préparation annulée.'
+          : `Chargement terminé : votre ${c.drink === 'lungo' ? 'café long' : c.drink} est servi ☕`;
+      } finally {
+        await loader.close();
+        loading = false;
       }
-      await loader.stop();
-      statusEl.textContent = `Chargement terminé : votre ${c.drink === 'lungo' ? 'café long' : c.drink} est servi ☕`;
     }
 
     form.addEventListener('input', renderCode);
-    form.addEventListener('submit', (e) => { e.preventDefault(); statusEl.textContent = ''; run(readConfig()); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); run(readConfig()); });
     document.getElementById('hero-start').addEventListener('click', () => run({ ...readConfig(), duration: 4, mode: 'progress', drink: 'cappuccino' }));
 
     document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copy(b.dataset.copy, b)));

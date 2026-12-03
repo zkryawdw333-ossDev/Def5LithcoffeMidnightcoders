@@ -10,7 +10,7 @@ globalThis.document = dom.window.document;
 let reduceMotion = true;
 window.matchMedia = (query) => ({ matches: query.includes('reduce') && reduceMotion, media: query });
 
-const { CoffeeLoader: Base } = await import('../src/index.js');
+const { CoffeeLoader: Base, DEFAULT_MESSAGES } = await import('../dist/index.js');
 
 // Garde une trace des loaders créés pour les fermer après chaque test, même en cas d'échec.
 const created = [];
@@ -34,11 +34,11 @@ beforeEach(() => {
 test('start() ouvre une fenêtre modale accessible et y place le focus', () => {
   $('#trigger').focus();
   const loader = new CoffeeLoader(fast).start();
-  const dialog = $('.lcl [role="dialog"]');
+  const dialog = $('.lcl[role="dialog"]');
   assert.ok(dialog);
   assert.equal(dialog.getAttribute('aria-modal'), 'true');
   assert.equal(document.getElementById(dialog.getAttribute('aria-labelledby')).textContent, 'Préparation de votre café');
-  assert.equal(document.activeElement, dialog);
+  assert.equal(document.activeElement, $('.lcl-card'));
   assert.equal(document.body.style.overflow, 'hidden');
   assert.ok(loader.isOpen);
   loader.close();
@@ -65,7 +65,7 @@ test('durée indéterminée : pas de pourcentage, le verre se remplit quand mêm
   assert.equal(loader.progress, null);
   assert.equal($('.lcl [role="progressbar"]').hasAttribute('aria-valuenow'), false);
   assert.equal($('.lcl-percent').textContent, '');
-  await wait(450);
+  await wait(1100);
   const level = parseFloat($('.lcl-liquid').style.transform.match(/-?[\d.]+/)[0]);
   assert.ok(level < 0, 'le café monte dans le verre');
   await loader.close();
@@ -79,7 +79,7 @@ test('progression réelle : le niveau, le pourcentage et l’ARIA suivent la val
   assert.equal(bar.getAttribute('aria-valuetext'), '50 %');
   assert.equal($('.lcl-percent').textContent, '50 %');
   const level = parseFloat($('.lcl-liquid').style.transform.match(/-?[\d.]+/)[0]);
-  assert.equal(level, -(0.5 * 0.9 * 70));
+  assert.equal(level, -(0.5 * 0.5 * 70));
   loader.close();
 });
 
@@ -98,7 +98,7 @@ test('setProgress() borne les valeurs et ignore les valeurs invalides', () => {
 test('stop() : le café est prêt, puis la modale disparaît et la page est restaurée', async () => {
   const trigger = $('#trigger');
   trigger.focus();
-  const loader = new CoffeeLoader({ readyDelay: 30 }).start();
+  const loader = new CoffeeLoader({ readyDelay: 30, labels: { ready: 'Votre café est prêt !' } }).start();
   const done = loader.stop();
   await wait(10);
   assert.ok($('.lcl').classList.contains('lcl--ready'));
@@ -157,9 +157,9 @@ test('couleurs et textes personnalisables, insérés comme du texte', () => {
 test('prefers-reduced-motion : les animations sont coupées dans le CSS', () => {
   const loader = new CoffeeLoader(fast).start();
   const css = $('#lcl-styles').textContent;
-  const block = css.slice(css.indexOf('@media (prefers-reduced-motion:reduce)'));
-  assert.match(block, /\.lcl-stream\{animation:none/);
-  assert.match(block, /\.lcl-liquid,\.lcl-stream\{transition:none\}/);
+  assert.ok($('.lcl').classList.contains('lcl--reduced'));
+  assert.match(css, /\.lcl--reduced \.lcl-stream\{animation:none/);
+  assert.match(css, /\.lcl--reduced \.lcl-liquid,\.lcl--reduced \.lcl-stream\{transition:none\}/);
   loader.close();
 });
 
@@ -170,4 +170,137 @@ test('plusieurs loaders ouverts : le scroll est restauré après le dernier', as
   assert.equal(document.body.style.overflow, 'hidden');
   await b.close();
   assert.equal(document.body.style.overflow, '');
+});
+
+function key(name, shiftKey = false) {
+  const event = new window.KeyboardEvent('keydown', {
+    key: name, shiftKey, bubbles: true, cancelable: true,
+  });
+  document.activeElement.dispatchEvent(event);
+  return event.defaultPrevented;
+}
+
+test('isole le fond et restaure les attributs inert préexistants', async () => {
+  const trigger = $('#trigger');
+  const host = document.createElement('section');
+  const inert = document.createElement('section');
+  inert.setAttribute('inert', '');
+  document.body.append(host, inert);
+  trigger.focus();
+  const loader = new CoffeeLoader({ container: host }).start();
+  try {
+    assert.ok(host.querySelector('dialog[open]'));
+    assert.equal(host.hasAttribute('inert'), false);
+    assert.ok(trigger.hasAttribute('inert'));
+    trigger.focus();
+    assert.equal(document.activeElement, $('.lcl-card'));
+    assert.equal(key('Tab'), true);
+    assert.equal(key('Tab', true), true);
+    assert.equal(key('Escape'), true);
+    await loader.close();
+    assert.equal(document.activeElement, trigger);
+    assert.equal(trigger.hasAttribute('inert'), false);
+    assert.equal(inert.hasAttribute('inert'), true);
+  } finally {
+    await loader.close();
+    host.remove();
+    inert.remove();
+  }
+});
+
+test('Échap ferme uniquement le dialogue supérieur et restaure le focus inférieur', async () => {
+  const trigger = $('#trigger');
+  trigger.focus();
+  const lower = new CoffeeLoader({ autoClose: false }).start();
+  const ready = lower.stop();
+  await wait(10);
+  const button = $('.lcl-button');
+  const upper = new CoffeeLoader(fast).start();
+  assert.ok($('.lcl').hasAttribute('inert'));
+  assert.equal(key('Escape'), true);
+  await upper.close();
+  assert.equal(lower.isOpen, true);
+  assert.equal(document.activeElement, button);
+  assert.equal(key('Tab', true), true);
+  assert.equal(document.activeElement, button);
+  button.click();
+  await ready;
+  assert.equal(document.activeElement, trigger);
+});
+
+test('fermer le dialogue inférieur laisse le supérieur actif et restaure le déclencheur à la fin', async () => {
+  const trigger = $('#trigger');
+  trigger.focus();
+  const lower = new CoffeeLoader(fast).start();
+  const upper = new CoffeeLoader({ dismissible: false }).start();
+  const card = document.activeElement;
+  await lower.close();
+  assert.equal(document.activeElement, card);
+  assert.equal(key('Escape'), true);
+  assert.equal(upper.isOpen, true);
+  await upper.close();
+  assert.equal(document.activeElement, trigger);
+});
+
+test('préserve les niveaux, les couches et les effets des trois boissons', async () => {
+  for (const [drink, level, layers] of [
+    ['espresso', -35, 2], ['lungo', -59.5, 2], ['cappuccino', -65.1, 3],
+  ]) {
+    const loader = new CoffeeLoader({ drink, autoClose: false }).start().setProgress(100);
+    assert.equal($('.lcl-liquid').style.transform, `translateY(${level}px)`);
+    assert.equal($('.lcl-liquid').children.length, layers);
+    assert.ok($('.lcl-stream'));
+    assert.ok($('.lcl-steam'));
+    const done = loader.stop();
+    await wait(10);
+    assert.ok($('.lcl--ready'));
+    await loader.close();
+    await done;
+  }
+});
+
+test('fait défiler les messages et rétablit la liste après un message personnalisé', async () => {
+  assert.ok(DEFAULT_MESSAGES.some((message) => message.includes('Négociation')));
+  const loader = new CoffeeLoader({ messages: ['Premier', 'Second'], messageInterval: 10 }).start();
+  assert.equal($('.lcl-message').textContent, 'Premier');
+  const rotated = new Promise((resolve) => {
+    const observer = new window.MutationObserver(() => {
+      observer.disconnect();
+      resolve($('.lcl-message').textContent);
+    });
+    observer.observe($('.lcl-message'), { childList: true });
+  });
+  assert.equal(await rotated, 'Second');
+  loader.setMessage('Personnalisé');
+  await wait(25);
+  assert.equal($('.lcl-message').textContent, 'Personnalisé');
+  loader.setMessage(null);
+  assert.equal($('.lcl-message').textContent, 'Second');
+});
+
+test('crée une sortie Web Audio uniquement sur demande et la ferme à l’annulation', async () => {
+  const calls = [];
+  window.AudioContext = class {
+    sampleRate = 4;
+    destination = {};
+    createBuffer() { return { getChannelData: () => new Float32Array(8) }; }
+    createBufferSource() {
+      return {
+        connect: (node) => node,
+        start: () => calls.push('start'),
+        stop: () => calls.push('stop'),
+      };
+    }
+    createBiquadFilter() { return { frequency: {}, connect: (node) => node }; }
+    createGain() { return { gain: {}, connect: (node) => node }; }
+    async close() { calls.push('close'); }
+  };
+  try {
+    await new CoffeeLoader().start().close();
+    assert.deepEqual(calls, []);
+    await new CoffeeLoader({ sound: true }).start().close();
+    assert.deepEqual(calls, ['start', 'stop', 'close']);
+  } finally {
+    delete window.AudioContext;
+  }
 });

@@ -4,6 +4,7 @@ node_modules/
 
 # Fichiers générés par les builds (paquet et application)
 dist/
+demo/litha-cafe-loader.js
 *.tgz
 
 # Logs

@@ -39,6 +39,7 @@ export default function App() {
     event.preventDefault();
     if (activeLoader.current) return;
 
+    let served = false;
     const loader = new CoffeeLoader({
       drink: drink.id,
       messages: [stages[0].message],
@@ -56,6 +57,14 @@ export default function App() {
         overlay: 'rgba(9, 12, 16, .82)',
       },
       readyDelay: 800,
+      onReady() { served = true; },
+      onClose() {
+        if (!served && activeLoader.current === loader) {
+          activeLoader.current = null;
+          setPreparing(false);
+          requestAnimationFrame(() => selectedOption.current?.focus());
+        }
+      },
     });
     activeLoader.current = loader;
     setError(false);
@@ -68,16 +77,17 @@ export default function App() {
         loader.setMessage(stage.message);
         while (progress < stage.progress) {
           await wait(140);
-          if (activeLoader.current !== loader) return;
+          if (activeLoader.current !== loader || !loader.isOpen) return;
           progress = Math.min(progress + 4, stage.progress);
           loader.setProgress(progress);
         }
       }
       await loader.stop();
-      if (activeLoader.current === loader) setReceipt(drink);
+      if (served && activeLoader.current === loader) setReceipt(drink);
     } catch {
+      const failed = activeLoader.current === loader;
       await loader.destroy();
-      if (activeLoader.current === loader) setError(true);
+      if (failed) setError(true);
     } finally {
       if (activeLoader.current === loader) {
         activeLoader.current = null;
@@ -101,7 +111,7 @@ export default function App() {
   return (
     <div className="shell">
       <header className="topbar">
-        <a className="brand" href="#" aria-label="Litha Espresso, accueil">
+        <a className="brand" href="#">
           <span className="brand-mark" aria-hidden="true">L</span>
           <span>LITHA <span className="brand-secondary">ESPRESSO</span></span>
         </a>

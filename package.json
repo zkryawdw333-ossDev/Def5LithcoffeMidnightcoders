@@ -1,6 +1,6 @@
 {
   "name": "litha-cafe-loader",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Loader modal « machine à café » Litha Espresso : un verre de café se remplit pendant le chargement. JavaScript sans framework ni dépendance, accessible.",
   "keywords": [
     "loader",
@@ -14,13 +14,13 @@
   ],
   "license": "MIT",
   "author": "moktar222",
-  "homepage": "https://github.com/zkryawdw333-ossDev/coffa-#readme",
+  "homepage": "https://github.com/zkryawdw333-ossDev/coffa-Midnight-LithaLoader#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zkryawdw333-ossDev/coffa-.git"
+    "url": "git+https://github.com/zkryawdw333-ossDev/coffa-Midnight-LithaLoader.git"
   },
   "bugs": {
-    "url": "https://github.com/zkryawdw333-ossDev/coffa-/issues"
+    "url": "https://github.com/zkryawdw333-ossDev/coffa-Midnight-LithaLoader/issues"
   },
   "type": "module",
   "main": "./dist/index.cjs",
@@ -42,13 +42,17 @@
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.js",
     "demo": "npm run dev --prefix site",
-    "prepublishOnly": "npm test && npm run build"
+    "prepublishOnly": "npm test && npm run build",
+    "pretest": "npm run build",
+    "demo:html": "npm run build && node scripts/serve.mjs"
   },
   "engines": {
     "node": ">=18"
   },
   "devDependencies": {
-    "esbuild": "^0.24.0",
+    "esbuild": "^0.25.0",
     "jsdom": "^25.0.1"
-  }
+  },
+  "jsdelivr": "./dist/litha-cafe-loader.min.js",
+  "unpkg": "./dist/litha-cafe-loader.min.js"
 }
