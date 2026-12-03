@@ -1,6 +1,5 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><html><head></head><body><button id="trigger">Go</button></body></html>');
@@ -171,11 +170,4 @@ test('plusieurs loaders ouverts : le scroll est restauré après le dernier', as
   assert.equal(document.body.style.overflow, 'hidden');
   await b.close();
   assert.equal(document.body.style.overflow, '');
-});
-
-test('la démo importe la version du paquet déclarée dans package.json', () => {
-  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url)));
-  const html = readFileSync(new URL('../demo/index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes(`npm/litha-cafe-loader@${pkg.version}/dist/index.js`));
-  assert.match(html, /await import\('litha-cafe-loader'\)/);
 });

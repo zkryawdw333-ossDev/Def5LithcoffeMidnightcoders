@@ -41,7 +41,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.js",
-    "dev": "npm run build && node scripts/serve.mjs",
+    "demo": "npm run dev --prefix site",
     "prepublishOnly": "npm test && npm run build"
   },
   "engines": {

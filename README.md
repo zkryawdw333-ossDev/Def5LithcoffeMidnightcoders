@@ -6,7 +6,7 @@ Un composant JavaScript qui affiche, pendant le chargement d'une application web
 
 Projet réalisé pour la **Nuit de l'Info 2026**, dans le cadre du défi proposé par **Litha Espresso Chartres**.
 
-- 🔗 **Démonstration en ligne** : *(adresse à compléter après la mise en ligne)*
+- 🔗 **Démonstration en ligne** : *(adresse Vercel à compléter après le déploiement)*
 - 📦 **Paquet npm** : [`litha-cafe-loader`](https://www.npmjs.com/package/litha-cafe-loader)
 
 ---
@@ -22,8 +22,9 @@ Projet réalisé pour la **Nuit de l'Info 2026**, dans le cadre du défi propos�
 - [API](#api)
 - [Accessibilité et animations réduites](#accessibilité-et-animations-réduites)
 - [Développement](#développement)
+- [Application de démonstration](#application-de-démonstration)
 - [Publication sur npm](#publication-sur-npm)
-- [Mise en ligne de la démonstration](#mise-en-ligne-de-la-démonstration)
+- [Déploiement sur Vercel](#déploiement-sur-vercel)
 - [Structure du projet](#structure-du-projet)
 
 ## Fonctionnalités
@@ -46,6 +47,7 @@ Projet réalisé pour la **Nuit de l'Info 2026**, dans le cadre du défi propos�
 | Build du paquet | [esbuild](https://esbuild.github.io/) : module ES et CommonJS |
 | Types | Déclarations TypeScript (`index.d.ts`) |
 | Vérifications | `node:test` (intégré à Node.js) et [jsdom](https://github.com/jsdom/jsdom) |
+| Application de démonstration | React et Vite (dossier `site/`, non inclus dans le paquet) |
 
 `esbuild` et `jsdom` servent uniquement à développer le projet. Le paquet publié n'a **aucune dépendance**.
 
@@ -183,18 +185,45 @@ Les couleurs existent aussi sous forme de **variables CSS**, que vous pouvez mod
 ```bash
 git clone https://github.com/moktar222/litha-cafe-loader.git
 cd litha-cafe-loader
-npm install          # outils de développement
+npm install          # outils de développement du paquet
 npm test             # vérifications automatiques
-npm run dev          # construit le paquet et lance la démo sur http://localhost:5173
+npm run build        # construit le paquet dans dist/
 ```
 
 | Commande | Rôle |
 | --- | --- |
 | `npm run build` | Construit le paquet dans `dist/` (module ES, CommonJS et types) |
 | `npm test` | Lance les vérifications automatiques |
-| `npm run dev` | Construit le paquet, puis lance la démo en local (port modifiable : `PORT=8080 npm run dev`) |
+| `npm run demo` | Lance l'application de démonstration (voir ci-dessous) |
 
-La démo importe le paquet publié sur npm. Avec `npm run dev`, cette adresse est remplacée par `dist/index.js`, c'est-à-dire le fichier qui sera publié : la démo locale et la démo en ligne utilisent donc exactement le même composant.
+## Application de démonstration
+
+Le dossier `site/` contient l'application de démonstration, faite avec **React** et **Vite**. Elle utilise le vrai composant du paquet : aucune animation n'y est recopiée.
+
+Tant que le paquet n'est pas publié sur npm, l'application l'utilise en local grâce à la dépendance `"litha-cafe-loader": "file:.."` dans `site/package.json`. Le paquet est reconstruit automatiquement avant chaque lancement et chaque build de l'application.
+
+### Lancer l'application en local
+
+```bash
+npm install                  # à la racine : outils du paquet
+npm install --prefix site    # dépendances de l'application
+npm run demo                 # http://localhost:5173
+```
+
+### Build de production
+
+```bash
+npm run build --prefix site  # résultat dans site/dist/
+npm run preview --prefix site
+```
+
+### Ce que l'application permet de tester
+
+- Un chargement à durée inconnue et une progression de 0 à 100 %, clairement marqués « Simulation ».
+- Deux opérations réelles : un calcul de nombres premiers et la lecture d'un fichier choisi par l'utilisateur (avec son empreinte SHA-256). Le pourcentage correspond alors au travail réellement effectué.
+- L'annulation avec `close()` et la fermeture avec le bouton (`autoClose: false`).
+- Un script de pilotage dont la ligne en cours s'allume pendant que le composant réagit.
+- Un atelier où chaque réglage (couleurs, textes, fermeture) correspond à une option réelle, avec le code généré.
 
 ## Publication sur npm
 
@@ -203,32 +232,44 @@ npm login
 npm publish
 ```
 
-`npm publish` lance d'abord les vérifications et le build. Seuls le dossier `dist/`, le `README.md`, la `LICENSE` et le `package.json` sont publiés.
+`npm publish` lance d'abord les vérifications et le build. Seuls le dossier `dist/`, le `README.md`, la `LICENSE` et le `package.json` sont publiés : l'application `site/` n'est pas incluse dans le paquet.
 
-Pour une nouvelle version, augmentez le numéro avec `npm version patch` (ou `minor`, `major`) et mettez à jour ce numéro dans `demo/index.html`. Une vérification automatique signale un oubli.
+Pour une nouvelle version : `npm version patch` (ou `minor`, `major`), puis `npm publish`.
 
-## Mise en ligne de la démonstration
+Une fois le paquet publié, l'application peut utiliser la version du registre : dans `site/package.json`, remplacez `"file:.."` par `"^1.0.0"`, puis relancez `npm install --prefix site`.
 
-La démonstration tient dans un seul fichier, `demo/index.html`, qui charge le composant depuis npm (via le CDN jsDelivr).
+## Déploiement sur Vercel
 
-1. Publiez d'abord le paquet sur npm (voir ci-dessus).
-2. Déposez `demo/index.html` sur n'importe quel hébergement de pages statiques : GitHub Pages, Netlify, Vercel…
-3. Ajoutez l'adresse de la démo en haut de ce README.
+Le fichier `vercel.json`, à la racine, configure tout : installation du paquet et de l'application, build, puis publication de `site/dist`.
+
+1. Envoyez le projet sur GitHub.
+2. Sur [vercel.com](https://vercel.com), choisissez **Add New → Project**, puis importez le dépôt `litha-cafe-loader`.
+3. Laissez **Root Directory** sur la racine du dépôt (`./`) et **Framework Preset** sur *Other* : les commandes sont lues dans `vercel.json`.
+4. Cliquez sur **Deploy**. Vercel donne ensuite l'adresse publique de la démonstration.
+5. Ajoutez cette adresse en haut de ce README.
+
+Aucune variable d'environnement ni aucun secret n'est nécessaire.
 
 ## Structure du projet
 
 ```
 litha-cafe-loader/
-├── src/
+├── src/                  # le paquet npm
 │   ├── index.js          # le composant
 │   └── index.d.ts        # types TypeScript
-├── demo/
-│   └── index.html        # page de démonstration
 ├── scripts/
-│   ├── build.mjs         # construction du paquet
-│   └── serve.mjs         # serveur local de la démonstration
+│   └── build.mjs         # construction du paquet
 ├── test/
-│   └── loader.test.js    # vérifications automatiques
+│   └── loader.test.js    # vérifications automatiques du paquet
+├── site/                 # application de démonstration (React + Vite)
+│   ├── src/
+│   │   ├── components/   # sections de la page
+│   │   ├── App.jsx
+│   │   └── styles.css
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+├── vercel.json           # configuration du déploiement
 ├── package.json
 ├── LICENSE
 └── README.md

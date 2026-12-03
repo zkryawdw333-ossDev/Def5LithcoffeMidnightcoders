@@ -1,7 +1,7 @@
 # Dépendances
 node_modules/
 
-# Fichiers générés par le build (npm run build)
+# Fichiers générés par les builds (paquet et application)
 dist/
 *.tgz
 
@@ -26,3 +26,6 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# Vercel
+.vercel/
