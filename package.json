@@ -15,6 +15,15 @@
     "nuit-de-l-info"
   ],
   "license": "MIT",
+  "author": "moktar222",
+  "homepage": "https://moktar222.github.io/litha-cafe-loader/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moktar222/litha-cafe-loader.git"
+  },
+  "bugs": {
+    "url": "https://github.com/moktar222/litha-cafe-loader/issues"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

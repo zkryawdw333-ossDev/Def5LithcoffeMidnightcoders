@@ -11,7 +11,7 @@ Projet réalisé pour la **Nuit de l'Info 2026**, dans le cadre du défi propos�
 ![dépendances](https://img.shields.io/badge/d%C3%A9pendances-0-2b1a12)
 ![licence](https://img.shields.io/badge/licence-MIT-2b1a12)
 
-**🔗 Démo en ligne : https://GITHUB_USER.github.io/litha-cafe-loader/**
+**🔗 Démo en ligne : https://moktar222.github.io/litha-cafe-loader/**
 
 ---
 
@@ -247,7 +247,7 @@ Le composant n'accède à `document` qu'au moment de `start()`, ce qui le rend c
 ## Développer le projet
 
 ```bash
-git clone https://github.com/GITHUB_USER/litha-cafe-loader.git
+git clone https://github.com/moktar222/litha-cafe-loader.git
 cd litha-cafe-loader
 npm install        # installe esbuild et jsdom (dépendances de développement uniquement)
 npm test           # lance les tests automatisés
