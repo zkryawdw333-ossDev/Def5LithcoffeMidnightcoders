@@ -8,8 +8,20 @@ const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url),
 const bundle = readFileSync(new URL('../dist/index.js', import.meta.url));
 const gzipKo = (gzipSync(bundle).length / 1024).toFixed(1).replace('.', ',');
 
+// La version compilée doit aussi s'ouvrir d'un double-clic (protocole file://).
+// Les navigateurs y bloquent les scripts « type=module » : on produit donc un script classique.
+const openableFromDisk = {
+  name: 'openable-from-disk',
+  apply: 'build',
+  enforce: 'post',
+  transformIndexHtml(html) {
+    return html.replace(/<script type="module" crossorigin/g, '<script defer').replace(/ crossorigin/g, '');
+  },
+};
+
 export default defineConfig({
-  plugins: [react()],
+  base: './',
+  plugins: [react(), openableFromDisk],
   define: {
     __PKG_VERSION__: JSON.stringify(pkg.version),
     __PKG_GZIP_KO__: JSON.stringify(gzipKo),
@@ -17,5 +29,9 @@ export default defineConfig({
   },
   // Le paquet est relié localement (file:..) tant qu'il n'est pas publié sur npm.
   server: { fs: { allow: ['..'] } },
-  build: { target: 'es2020' },
+  build: {
+    target: 'es2020',
+    modulePreload: false,
+    rollupOptions: { output: { format: 'iife' } },
+  },
 });

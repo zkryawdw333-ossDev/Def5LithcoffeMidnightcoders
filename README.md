@@ -217,6 +217,8 @@ npm run build --prefix site  # résultat dans site/dist/
 npm run preview --prefix site
 ```
 
+La version compilée, `site/dist/index.html`, s'ouvre aussi d'un simple double-clic. En revanche, `site/index.html` est le fichier **source** : ouvert directement, il affiche seulement un message expliquant comment lancer l'application.
+
 ### Ce que l'application permet de tester
 
 - Un chargement à durée inconnue et une progression de 0 à 100 %, clairement marqués « Simulation ».
