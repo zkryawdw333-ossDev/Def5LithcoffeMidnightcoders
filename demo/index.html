@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Litha Café Loader — démo</title>
+  <meta name="description" content="Démo du loader « machine à café » Litha Espresso : un composant JavaScript accessible et personnalisable, distribué sur npm.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+  <style>
+    :root {
+      --brown: #2b1a12; --accent: #a5582a; --cream: #fffaf3; --sand: #f4e9dc; --line: #e6d6c4; --muted: #6f5a4b;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--brown); background: var(--cream); }
+    a { color: var(--accent); }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    header { border-bottom: 1px solid var(--line); background: #fff; }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { font-weight: 800; letter-spacing: .12em; text-decoration: none; color: var(--brown); }
+    .brand span { color: var(--accent); font-weight: 700; }
+    nav a { margin-left: 20px; color: var(--muted); text-decoration: none; font-size: 15px; }
+    nav a:hover { color: var(--brown); }
+    .hero { padding: 56px 0 40px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; }
+    .hero h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 0 0 16px; letter-spacing: -.02em; }
+    .hero p { color: var(--muted); font-size: 18px; margin: 0 0 24px; }
+    .tag { display: inline-block; background: var(--sand); color: var(--accent); font-weight: 700; font-size: 13px; padding: 4px 12px; border-radius: 999px; margin-bottom: 16px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 14px 26px; font: inherit; font-weight: 700; cursor: pointer; background: var(--brown); color: #fff; text-decoration: none; }
+    .btn:hover { background: #452a1d; }
+    .btn--ghost { background: transparent; color: var(--brown); border: 2px solid var(--line); }
+    .btn--ghost:hover { background: var(--sand); }
+    .btn:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .install { margin-top: 24px; display: inline-flex; align-items: center; gap: 10px; background: var(--brown); color: #f4e9dc; border-radius: 10px; padding: 10px 14px; font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .copy { border: 0; background: rgba(255,255,255,.12); color: inherit; border-radius: 6px; padding: 4px 10px; cursor: pointer; font: inherit; font-size: 12px; }
+    #preview { --lcl-primary: #2b1a12; --lcl-accent: #a5582a; --lcl-bg: #fffaf3; --lcl-metal: #a9b0b8; }
+    #preview .lcl-visual { width: min(100%, 300px); margin: 0 auto; }
+    #preview svg { display: block; width: 100%; height: auto; }
+    .hero-card { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 28px; box-shadow: 0 20px 50px rgba(43,26,18,.08); }
+    section { padding: 40px 0; }
+    h2 { font-size: 28px; margin: 0 0 8px; letter-spacing: -.01em; }
+    .lead { color: var(--muted); margin: 0 0 28px; }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    fieldset { border: 0; padding: 0; margin: 0 0 20px; }
+    legend, .label { font-weight: 700; font-size: 14px; margin-bottom: 8px; display: block; }
+    .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .choice input { position: absolute; opacity: 0; }
+    .choice span { display: block; text-align: center; border: 2px solid var(--line); border-radius: 12px; padding: 10px 6px; cursor: pointer; font-size: 14px; font-weight: 600; }
+    .choice span small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+    .choice input:checked + span { border-color: var(--accent); background: #fbefe4; }
+    .choice input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; font-size: 15px; }
+    .row input[type=range] { flex: 1; max-width: 200px; accent-color: var(--accent); }
+    .row input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); }
+    .row input[type=color] { width: 44px; height: 32px; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: #fff; }
+    pre { margin: 0; background: var(--brown); color: #f4e9dc; border-radius: 12px; padding: 18px; overflow: auto; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .code-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .feature { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+    .feature h3 { margin: 0 0 6px; font-size: 16px; }
+    .feature p { margin: 0; color: var(--muted); font-size: 14px; }
+    .status { margin-top: 12px; font-size: 14px; color: var(--muted); min-height: 1.6em; }
+    footer { border-top: 1px solid var(--line); padding: 28px 0; color: var(--muted); font-size: 14px; }
+    @media (max-width: 800px) {
+      .hero, .grid { grid-template-columns: 1fr; }
+      .hero { padding-top: 32px; }
+      nav a:not(:last-child) { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body>
+  <a class="copy" href="#main" style="position:absolute;left:-999px" onfocus="this.style.left='8px'" onblur="this.style.left='-999px'">Aller au contenu</a>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="#">LITHA <span>CAFÉ LOADER</span></a>
+      <nav aria-label="Navigation principale">
+        <a href="#essayer">Essayer</a>
+        <a href="#utiliser">Utiliser</a>
+        <a href="https://www.npmjs.com/package/litha-cafe-loader">npm</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap hero">
+      <div>
+        <span class="tag">Nuit de l’Info · Défi Litha Espresso</span>
+        <h1>Et si le temps de chargement devenait une pause-café ?</h1>
+        <p>Un loader en fenêtre modale où une machine Litha Espresso remplit un verre de café au rythme du chargement. Sans dépendance, accessible, et prêt à intégrer dans n’importe quelle application web.</p>
+        <div class="actions">
+          <button class="btn" id="hero-start" type="button">☕ Lancer une préparation</button>
+          <a class="btn btn--ghost" href="#utiliser">Documentation</a>
+        </div>
+        <div class="install"><code>npm install litha-cafe-loader</code><button class="copy" type="button" data-copy="npm install litha-cafe-loader">Copier</button></div>
+      </div>
+      <div class="hero-card" aria-hidden="true" id="preview"></div>
+    </div>
+
+    <section id="essayer">
+      <div class="wrap">
+        <h2>Composez votre loader</h2>
+        <p class="lead">Choisissez la boisson, le type de chargement et les couleurs. Le code correspondant se met à jour en direct.</p>
+        <div class="grid">
+          <form class="panel" id="config">
+            <fieldset>
+              <legend>Boisson</legend>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="drink" value="espresso" checked><span>Espresso<small>court et intense</small></span></label>
+                <label class="choice"><input type="radio" name="drink" value="lungo"><span>Café long<small>allongé</small></span></label>
+                <label class="choice"><input type="radio" name="drink" value="cappuccino"><span>Cappuccino<small>avec mousse</small></span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Type de chargement</legend>
+              <div class="choices" style="grid-template-columns:1fr 1fr">
+                <label class="choice"><input type="radio" name="mode" value="indeterminate" checked><span>Durée inconnue<small>ex. appel d’API</small></span></label>
+                <label class="choice"><input type="radio" name="mode" value="progress"><span>Progression 0–100 %<small>ex. téléchargement</small></span></label>
+              </div>
+            </fieldset>
+            <div class="row"><label for="duration">Durée simulée : <strong id="duration-out">5 s</strong></label><input id="duration" name="duration" type="range" min="2" max="15" value="5"></div>
+            <div class="row"><label for="autoClose">Fermer automatiquement quand c’est prêt</label><input id="autoClose" name="autoClose" type="checkbox" checked></div>
+            <div class="row"><label for="sound">Ambiance sonore</label><input id="sound" name="sound" type="checkbox"></div>
+            <div class="row"><label for="primary">Couleur de la machine</label><input id="primary" name="primary" type="color" value="#2b1a12"></div>
+            <div class="row"><label for="accent">Couleur d’accent</label><input id="accent" name="accent" type="color" value="#a5582a"></div>
+            <button class="btn" type="submit" style="width:100%;justify-content:center">☕ Lancer le loader</button>
+            <p class="status" id="status" role="status"></p>
+          </form>
+          <div>
+            <div class="code-head"><span class="label">Code généré</span><button class="copy" type="button" id="copy-code" style="background:var(--sand);color:var(--brown)">Copier</button></div>
+            <pre><code id="code"></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="utiliser">
+      <div class="wrap">
+        <h2>Intégration en 3 lignes</h2>
+        <p class="lead">Fonctionne en JavaScript pur, et donc avec React, Vue, Angular, Svelte… La documentation complète est dans le <a href="https://github.com/">README</a> du dépôt.</p>
+        <div class="grid">
+          <pre><code>import { CoffeeLoader } from 'litha-cafe-loader';
+
+const loader = new CoffeeLoader({ drink: 'cappuccino' });
+loader.start();            // ouvre la modale
+loader.setProgress(60);    // progression réelle (facultatif)
+await loader.stop();       // café servi, la modale se ferme</code></pre>
+          <pre><code>// Le plus simple : envelopper une promesse
+const data = await CoffeeLoader.wrap(
+  fetch('/api/commandes').then((r) =&gt; r.json())
+);
+
+// Sans bundler, via CDN
+&lt;script src="https://unpkg.com/litha-cafe-loader"&gt;&lt;/script&gt;
+new LithaCafeLoader.CoffeeLoader().start();</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap features">
+        <div class="feature"><h3>♿ Accessible</h3><p>Dialogue ARIA, barre de progression annoncée, focus piégé puis restauré, respect de <code>prefers-reduced-motion</code>.</p></div>
+        <div class="feature"><h3>⏱️ Deux modes</h3><p>Durée inconnue (le verre se remplit doucement) ou progression réelle de 0 à 100 %.</p></div>
+        <div class="feature"><h3>🎨 Personnalisable</h3><p>Trois boissons, couleurs, messages, libellés, son facultatif désactivé par défaut.</p></div>
+        <div class="feature"><h3>🪶 Léger</h3><p>Environ 5 Ko compressé, aucune dépendance, aucune image : tout est en SVG et CSS.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">Réalisé pour la Nuit de l’Info — défi proposé par Litha Espresso Chartres. Code sous licence MIT.</div>
+  </footer>
+
+  <script type="module">
+    import { CoffeeLoader } from './litha-cafe-loader.js';
+
+    const form = document.getElementById('config');
+    const codeEl = document.getElementById('code');
+    const statusEl = document.getElementById('status');
+    const durationOut = document.getElementById('duration-out');
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    function readConfig() {
+      const f = new FormData(form);
+      return {
+        drink: f.get('drink'),
+        mode: f.get('mode'),
+        duration: Number(f.get('duration')),
+        autoClose: form.autoClose.checked,
+        sound: form.sound.checked,
+        primary: form.primary.value,
+        accent: form.accent.value,
+      };
+    }
+
+    function optionsFrom(c) {
+      const o = { drink: c.drink };
+      if (!c.autoClose) o.autoClose = false;
+      if (c.sound) o.sound = true;
+      const colors = {};
+      if (c.primary !== '#2b1a12') colors.primary = c.primary;
+      if (c.accent !== '#a5582a') colors.accent = c.accent;
+      if (Object.keys(colors).length) o.colors = colors;
+      return o;
+    }
+
+    function renderCode() {
+      const c = readConfig();
+      durationOut.textContent = `${c.duration} s`;
+      const opts = JSON.stringify(optionsFrom(c), null, 2).replace(/"(\w+)":/g, '$1:').replace(/"/g, "'");
+      const body = c.mode === 'progress'
+        ? `xhr.upload.onprogress = (e) => {\n  loader.setProgress((e.loaded / e.total) * 100);\n};\nxhr.onload = () => loader.stop();`
+        : `await fetch('/api/donnees');\nawait loader.stop();`;
+      codeEl.textContent = `import { CoffeeLoader } from 'litha-cafe-loader';\n\nconst loader = new CoffeeLoader(${opts});\nloader.start();\n\n${body}`;
+    }
+
+    // Simule une tâche : attente simple, ou progression irrégulière comme un vrai téléchargement.
+    async function run(c) {
+      const loader = new CoffeeLoader({ ...optionsFrom(c) }).start();
+      const total = c.duration * 1000;
+      if (c.mode === 'progress') {
+        let progress = 0;
+        while (progress < 100) {
+          await sleep(150 + Math.random() * 250);
+          progress = Math.min(100, progress + (Math.random() * 2 + 0.3) * (100 * 280 / total));
+          loader.setProgress(progress);
+          if (progress > 45 && progress < 60) loader.setMessage('Réception des données…');
+          else loader.setMessage(null);
+        }
+      } else {
+        await sleep(total);
+      }
+      await loader.stop();
+      statusEl.textContent = `Chargement terminé : votre ${c.drink === 'lungo' ? 'café long' : c.drink} est servi ☕`;
+    }
+
+    form.addEventListener('input', renderCode);
+    form.addEventListener('submit', (e) => { e.preventDefault(); statusEl.textContent = ''; run(readConfig()); });
+    document.getElementById('hero-start').addEventListener('click', () => run({ ...readConfig(), duration: 4, mode: 'progress', drink: 'cappuccino' }));
+
+    document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copy(b.dataset.copy, b)));
+    document.getElementById('copy-code').addEventListener('click', (e) => copy(codeEl.textContent, e.currentTarget));
+    async function copy(text, button) {
+      try { await navigator.clipboard.writeText(text); button.textContent = 'Copié !'; }
+      catch { button.textContent = 'Échec'; }
+      setTimeout(() => { button.textContent = 'Copier'; }, 1500);
+    }
+
+    // Aperçu statique dans la carte du haut : la même illustration, en pause.
+    renderCode();
+    renderPreview();
+    function renderPreview() {
+      const host = document.getElementById('preview');
+      const tmp = document.createElement('div');
+      tmp.style.cssText = 'position:absolute;visibility:hidden';
+      document.body.appendChild(tmp);
+      const l = new CoffeeLoader({ container: tmp, reducedMotion: true, drink: 'cappuccino', messages: ['Votre café vous attend.'] }).start();
+      l.setProgress(70);
+      const svg = tmp.querySelector('.lcl-visual').cloneNode(true);
+      svg.removeAttribute('role');
+      host.appendChild(svg);
+      l.close().then(() => tmp.remove());
+    }
+  </script>
+</body>
+</html>
