@@ -12,7 +12,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; min-width: 18rem; }
+body { margin: 0; }
 h1, h2, h3, p, figure { margin: 0; }
 a { color: inherit; }
 button { font: inherit; }
@@ -27,7 +27,11 @@ button { font: inherit; }
   white-space: nowrap;
 }
 
-.shell { width: min(100% - 5rem, 78rem); margin-inline: auto; }
+.shell {
+  --gutter: clamp(1rem, 3.5vw, 2.5rem);
+  width: min(calc(100% - 2 * var(--gutter)), 78rem);
+  margin-inline: auto;
+}
 .topbar {
   display: flex;
   align-items: center;
@@ -46,6 +50,7 @@ button { font: inherit; }
 }
 .brand-mark {
   display: grid;
+  flex: none;
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
@@ -64,6 +69,7 @@ button { font: inherit; }
   gap: clamp(2rem, 5vw, 5rem);
   margin-block: 2rem 3.25rem;
 }
+.hero-copy, .hero-visual, .choice, .ticket { min-inline-size: 0; }
 .eyebrow {
   color: var(--gold);
   font-size: .875rem;
@@ -73,10 +79,11 @@ button { font: inherit; }
 }
 .hero h1 {
   margin: .8rem 0 1.2rem;
-  font-size: clamp(3.5rem, 7.6vw, 7.5rem);
+  font-size: clamp(2.75rem, 7.6vw, 7.5rem);
   line-height: .9;
   letter-spacing: -.085em;
   font-weight: 750;
+  overflow-wrap: anywhere;
 }
 .hero h1 em {
   color: var(--gold);
@@ -112,10 +119,11 @@ button { font: inherit; }
   border-radius: .35rem;
   background: #161c24;
 }
-.hero-visual img { display: block; width: 100%; height: auto; aspect-ratio: 1.65; object-fit: cover; }
+.hero-visual img { display: block; width: 100%; height: auto; }
 .hero-visual figcaption {
   position: absolute;
   inset: auto 1rem 1rem auto;
+  max-inline-size: calc(100% - 2rem);
   padding: .48rem .75rem;
   background: #101419;
   border: 1px solid #856343;
@@ -125,7 +133,7 @@ button { font: inherit; }
 
 .menu { border-top: 1px solid var(--line); padding-block: 1.5rem 2.75rem; scroll-margin-top: 1rem; }
 .menu-heading { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; align-items: baseline; margin-bottom: 1rem; }
-.menu h2 { font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1; letter-spacing: -.06em; }
+.menu h2 { font-size: clamp(1.85rem, 4vw, 3.25rem); line-height: 1; letter-spacing: -.06em; }
 .menu-heading p { color: var(--muted); }
 .order { display: grid; grid-template-columns: minmax(0, 3fr) minmax(15rem, 1.26fr); gap: 1rem; }
 .choices {
@@ -138,6 +146,7 @@ button { font: inherit; }
   margin: 0;
 }
 .choice { position: relative; display: flex; cursor: pointer; }
+.choice, .ticket { scroll-margin-block: .75rem; }
 .choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .choice-card {
   display: flex;
@@ -180,18 +189,19 @@ button { font: inherit; }
 }
 .choice strong { font-size: clamp(1.12rem, 2vw, 1.5rem); line-height: 1.12; letter-spacing: -.035em; }
 .volume { margin-top: .3rem; color: var(--gold); font-size: .875rem; }
-.note { margin-top: .6rem; color: var(--muted); font-size: .95rem; line-height: 1.35; }
+.note { margin-top: .6rem; color: var(--muted); font-size: clamp(.9rem, 1.4vw, .95rem); line-height: 1.35; }
 .ticket {
   display: flex;
   flex-direction: column;
   gap: .35rem;
-  padding: 1.2rem;
+  padding: clamp(.95rem, 2.25vw, 1.2rem);
   border: 1px solid #64513d;
   border-radius: .35rem;
   background: #221e1e;
 }
-.ticket h3 { font-size: 1.55rem; line-height: 1.12; letter-spacing: -.04em; }
+.ticket h3 { font-size: clamp(1.35rem, 2.5vw, 1.55rem); line-height: 1.12; letter-spacing: -.04em; }
 .ticket > p:not(.eyebrow) { color: var(--muted); }
+.choice-card, .ticket { overflow-wrap: anywhere; }
 .action {
   width: 100%;
   min-height: 2.85rem;
@@ -219,22 +229,21 @@ button { font: inherit; }
 }
 
 @media (max-width: 58rem) {
-  .shell { width: calc(100% - 3rem); }
-  .hero { gap: 1.5rem; }
-  .order { grid-template-columns: 1fr; }
+  .hero { gap: clamp(1.25rem, 3vw, 1.75rem); }
+  .order { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 36rem) {
-  .shell { width: calc(100% - 2rem); }
+@media (max-width: 40rem) {
   .topbar { min-height: 3.75rem; }
-  .hero { grid-template-columns: 1fr; margin-block: 2rem; }
-  .hero h1 { font-size: clamp(3.4rem, 13vw, 5rem); }
-  .hero-visual img { aspect-ratio: 1.85; }
-  .choices { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: minmax(0, 1fr); margin-block: clamp(1.4rem, 5vw, 2rem); }
+  .hero h1 { font-size: clamp(2.75rem, 12.75vw, 5rem); }
+  .hero-visual figcaption { inset: auto .65rem .65rem auto; }
+  .menu { padding-block: 1.25rem 2rem; }
+  .choices { grid-template-columns: minmax(0, 1fr); }
   .choice-card {
     display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: .2rem .75rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: .2rem clamp(.5rem, 2.5vw, .75rem);
     align-items: center;
   }
   .choice-top { display: contents; }
@@ -242,6 +251,16 @@ button { font: inherit; }
   .choice strong { grid-column: 2; grid-row: 1; }
   .radio-mark { grid-column: 3; grid-row: 1 / span 3; }
   .volume, .note { grid-column: 2; margin: 0; }
+}
+
+@media (pointer: coarse) {
+  .brand, .hero-link, .action, .lcl .lcl-button { min-block-size: 3rem; }
+}
+
+@media (max-height: 30rem) {
+  .lcl .lcl-card:has(p.lcl-percent) { padding: clamp(.65rem, 3dvh, 1.25rem); }
+  .lcl-card:has(p.lcl-percent) .lcl-visual { inline-size: min(100%, clamp(4rem, calc(100dvh - 11rem), 13.75rem)); }
+  .lcl-card:has(p.lcl-percent) .lcl-title { margin-block-start: .4rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

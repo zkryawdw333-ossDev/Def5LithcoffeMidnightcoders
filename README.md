@@ -2,7 +2,7 @@
 
 `litha-cafe-loader` affiche une machine Litha Espresso dans un dialogue pendant une tâche asynchrone. Le flux de café, le remplissage du verre et la vapeur représentent les étapes de la préparation. Le composant JavaScript est autonome et sans dépendance d’exécution.
 
-[Dépôt GitHub](https://github.com/zkryawdw333-ossDev/coffa-Midnight-LithaLoader) · [Paquet npm](https://www.npmjs.com/package/litha-cafe-loader) · [Défi Nuit de l’Info](https://www.nuitdelinfo.com/defis/01a22be3-cb75-733d-846a-5edcdaae6cfa)
+[Dépôt GitHub](https://github.com/zkryawdw333-ossDev/Def5LithcoffeMidnightcoders) · [Paquet npm](https://www.npmjs.com/package/litha-cafe-loader) · [Défi Nuit de l’Info](https://www.nuitdelinfo.com/defis/01a22be3-cb75-733d-846a-5edcdaae6cfa)
 
 ## Installer
 
@@ -88,8 +88,8 @@ const loader = new CoffeeLoader({
 });
 ```
 
-- Les boissons sont `espresso`, `lungo` et `cappuccino`. Leurs niveaux et couches sont définis dans `DRINKS`.
-- La liste `DEFAULT_MESSAGES` comporte des textes humoristiques. `messageInterval: 0` désactive la rotation. `setMessage(texte)` remplace provisoirement le message et `setMessage(null)` rétablit la liste.
+- Les boissons sont `espresso`, `lungo` et `cappuccino`. Dans le build local, le verre représente 0 à 100 % pour chaque boisson, avec les couches définies dans `DRINKS`. Le flux s’arrête à 100 % et `stop()` indique que la tâche est terminée.
+- Dans le build local, les textes de chargement restent disponibles comme description accessible. `messageInterval: 0` désactive la rotation. `setMessage(texte)` remplace provisoirement le message et `setMessage(null)` rétablit la liste.
 - `readyDelay` règle le délai de fermeture automatique. `onReady` et `onClose` suivent les étapes du cycle de vie. `isOpen` et `progress` exposent l’état courant.
 - L’ambiance Web Audio est désactivée par défaut. Pour l’activer, utilisez `sound: true` et démarrez le loader lors d’une interaction utilisateur pour respecter les règles audio du navigateur.
 - `container` accepte un élément du document. La modale utilise la couche native du navigateur quand elle est disponible.
@@ -151,8 +151,8 @@ export class CoffeeButton {
 Utilisez Node.js **22.12 ou supérieur** pour l’ensemble du projet. Le site accepte aussi la branche **20 à partir de 20.19**. Les outils du paquet seul acceptent Node.js 18 ou supérieur.
 
 ```sh
-git clone https://github.com/zkryawdw333-ossDev/coffa-Midnight-LithaLoader.git
-cd coffa-Midnight-LithaLoader
+git clone https://github.com/zkryawdw333-ossDev/Def5LithcoffeMidnightcoders.git
+cd Def5LithcoffeMidnightcoders
 npm ci
 npm ci --prefix site
 npm test
@@ -160,11 +160,12 @@ npm run build
 npm run build --prefix site
 ```
 
-Les tests chargent `dist/index.js`. Le build copie exactement ce module sous `demo/litha-cafe-loader.js` pour la page HTML. Le comptoir React charge le paquet `litha-cafe-loader@1.0.1` depuis npm. Les trois entrées du paquet sont construites à partir de `src/index.js`.
+Les tests et le comptoir React chargent `dist/index.js`. Le build copie ce module sous `demo/litha-cafe-loader.js` pour la page HTML. Les trois entrées du paquet sont construites à partir de `src/index.js`. Pour comparer avec la version npm publiée, démarrez le comptoir en mode `loader-registry`.
 
 | Commande | Parcours local |
 |---|---|
 | `npm run demo` | Comptoir React. Choix de la boisson, progression simulée, récapitulatif et nouvelle commande. |
+| `npm run dev --prefix site -- --mode loader-registry` | Comptoir React utilisant la version publiée du loader. |
 | `npm run demo:html` | Atelier HTML. Durée simulée, modes déterminé et indéterminé, boissons, couleurs, fermeture manuelle, option sonore et code généré. |
 | `npm run preview --prefix site` | Prévisualisation du build React après `npm run build --prefix site`. |
 

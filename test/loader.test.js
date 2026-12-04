@@ -46,7 +46,7 @@ test('start() ouvre une fenêtre modale accessible et y place le focus', () => {
 
 test('la machine affiche la marque Litha Espresso', () => {
   const loader = new CoffeeLoader(fast).start();
-  const text = [...document.querySelectorAll('.lcl svg text')].map((t) => t.textContent).join(' ');
+  const text = [...document.querySelectorAll('.lcl svg text:not(.lcl-percent)')].map((t) => t.textContent).join(' ');
   assert.equal(text, 'LITHA ESPRESSO');
   loader.close();
 });
@@ -73,13 +73,17 @@ test('durée indéterminée : pas de pourcentage, le verre se remplit quand mêm
 
 test('progression réelle : le niveau, le pourcentage et l’ARIA suivent la valeur', () => {
   const loader = new CoffeeLoader(fast).start();
-  loader.setProgress(50);
   const bar = $('.lcl [role="progressbar"]');
-  assert.equal(bar.getAttribute('aria-valuenow'), '50');
-  assert.equal(bar.getAttribute('aria-valuetext'), '50 %');
-  assert.equal($('.lcl-percent').textContent, '50 %');
-  const level = parseFloat($('.lcl-liquid').style.transform.match(/-?[\d.]+/)[0]);
-  assert.equal(level, -(0.5 * 0.5 * 70));
+  assert.ok(bar.querySelector('svg text.lcl-percent'));
+  assert.ok($('.lcl-title').classList.contains('lcl-sr'));
+  assert.ok($('.lcl-message').classList.contains('lcl-sr'));
+  for (const [progress, level] of [[0, 0], [25, -28.5], [50, -57], [75, -85.5], [100, -114]]) {
+    loader.setProgress(progress);
+    assert.equal(bar.getAttribute('aria-valuenow'), String(progress));
+    assert.equal(bar.getAttribute('aria-valuetext'), `${progress} %`);
+    assert.equal($('.lcl-percent').textContent, `${progress} %`);
+    assert.equal($('.lcl-liquid').style.transform, `translateY(${level}px)`);
+  }
   loader.close();
 });
 
@@ -242,12 +246,12 @@ test('fermer le dialogue inférieur laisse le supérieur actif et restaure le d�
   assert.equal(document.activeElement, trigger);
 });
 
-test('préserve les niveaux, les couches et les effets des trois boissons', async () => {
-  for (const [drink, level, layers] of [
-    ['espresso', -35, 2], ['lungo', -59.5, 2], ['cappuccino', -65.1, 3],
+test('le verre utilise toute son échelle et conserve les couches des trois boissons', async () => {
+  for (const [drink, layers] of [
+    ['espresso', 2], ['lungo', 2], ['cappuccino', 3],
   ]) {
     const loader = new CoffeeLoader({ drink, autoClose: false }).start().setProgress(100);
-    assert.equal($('.lcl-liquid').style.transform, `translateY(${level}px)`);
+    assert.equal($('.lcl-liquid').style.transform, 'translateY(-114px)');
     assert.equal($('.lcl-liquid').children.length, layers);
     assert.ok($('.lcl-stream'));
     assert.ok($('.lcl-steam'));
@@ -257,6 +261,23 @@ test('préserve les niveaux, les couches et les effets des trois boissons', asyn
     await loader.close();
     await done;
   }
+});
+
+test('arrête le flux à 100 % et attend la fin réelle de la tâche avant de fermer', async () => {
+  const loader = new CoffeeLoader({ readyDelay: 30 }).start().setProgress(99.9);
+  assert.equal($('.lcl-percent').textContent, '99 %');
+  assert.ok($('.lcl').classList.contains('lcl--pouring'));
+  loader.setProgress(100);
+  assert.equal($('.lcl-percent').textContent, '100 %');
+  assert.equal($('.lcl').classList.contains('lcl--pouring'), false);
+  await wait(40);
+  assert.ok(loader.isOpen);
+  const done = loader.stop();
+  await wait(10);
+  assert.equal($('.lcl-percent').textContent, '100 %');
+  assert.ok($('.lcl-button').hidden);
+  await done;
+  assert.equal(loader.isOpen, false);
 });
 
 test('fait défiler les messages et rétablit la liste après un message personnalisé', async () => {

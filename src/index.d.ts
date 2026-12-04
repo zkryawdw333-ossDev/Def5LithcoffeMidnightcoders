@@ -61,6 +61,7 @@ export interface CoffeeLoaderOptions {
 
 export interface DrinkDefinition {
   name: string;
+  /** Proportion historique de service. Le verre du loader représente désormais 0 à 100 %. */
   fill: number;
   layers: Array<[string, number]>;
 }

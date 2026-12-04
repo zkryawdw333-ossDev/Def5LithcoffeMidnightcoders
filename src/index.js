@@ -5,9 +5,11 @@
  */
 
 const STYLE_ID = 'lcl-styles';
-const GLASS_TOP = 120;
-const GLASS_BOTTOM = 190;
+const GLASS_TOP = 112;
+const GLASS_BOTTOM = 226;
 const GLASS_HEIGHT = GLASS_BOTTOM - GLASS_TOP;
+const GLASS_SHAPE = `M44 ${GLASS_TOP}H136L128 217Q127 226 118 ${GLASS_BOTTOM}H62Q53 226 52 217Z`;
+const FILL_TRANSITION_MS = 140;
 
 /** Boissons disponibles : hauteur de remplissage finale et couches (de haut en bas). */
 export const DRINKS = {
@@ -79,22 +81,20 @@ background:var(--lcl-overlay);-webkit-backdrop-filter:blur(3px);backdrop-filter:
 .lcl::backdrop{background:transparent}
 .lcl *,.lcl *::before,.lcl *::after{box-sizing:border-box}
 .lcl--closing{animation:lcl-fade .25s ease-in reverse both}
-.lcl-card{width:min(100%,340px);max-height:100%;overflow:auto;background:var(--lcl-bg);color:var(--lcl-text);border-radius:20px;padding:24px 24px 20px;text-align:center;
+.lcl-card{width:min(100%,340px);max-height:100%;overflow:auto;background:var(--lcl-bg);color:var(--lcl-text);border-radius:20px;padding:clamp(12px,4dvh,24px);text-align:center;
 font:400 15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.28);animation:lcl-pop .35s cubic-bezier(.2,.9,.3,1.2) both;outline:none}
 .lcl-card:focus-visible{box-shadow:0 0 0 3px var(--lcl-accent),0 24px 60px rgba(0,0,0,.28)}
-.lcl-visual{width:min(100%,220px);margin:0 auto}
+.lcl-visual{width:min(100%,260px);margin:0 auto}
+@media (max-height:440px){.lcl-visual{width:min(100%,260px,calc((100dvh - 76px) * .8))}}
 .lcl-visual svg{display:block;width:100%;height:auto}
-.lcl-title{margin:12px 0 4px;font-size:18px;font-weight:700;letter-spacing:-.01em}
-.lcl-message{margin:0;min-height:2.9em;font-size:14px;opacity:.8}
-.lcl-percent{margin:6px 0 0;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--lcl-accent);min-height:1.45em}
+.lcl-percent{fill:#fffaf3;stroke:#2b1a12;stroke-width:3;stroke-linejoin:round;paint-order:stroke;font:750 19px system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .lcl-button{margin-top:12px;border:0;border-radius:999px;padding:10px 22px;font:inherit;font-size:15px;font-weight:600;line-height:1;cursor:pointer;
 background:var(--lcl-accent);color:#fff;transition:transform .15s,filter .15s}
 .lcl-button:hover{filter:brightness(1.08);transform:translateY(-1px)}
 .lcl-button:focus-visible{outline:3px solid var(--lcl-primary);outline-offset:2px}
 .lcl-button[hidden]{display:none}
-.lcl--ready .lcl-message,.lcl--ready .lcl-percent{display:none}
 .lcl-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.lcl-liquid{transition:transform .45s ease-out}
+.lcl-liquid{transition:transform ${FILL_TRANSITION_MS}ms linear}
 .lcl-stream{stroke-dasharray:5 3;animation:lcl-flow .35s linear infinite;transition:opacity .3s}
 .lcl:not(.lcl--pouring) .lcl-stream{opacity:0;animation:none}
 .lcl[inert] .lcl-stream,.lcl[inert] .lcl-led,.lcl[inert] .lcl-steam path{animation-play-state:paused}
@@ -188,16 +188,16 @@ function prefersReducedMotion() {
 function buildSvg(uid, drink) {
   let offset = 0;
   const layers = drink.layers.map(([color, height]) => {
-    const rect = `<rect x="50" y="${GLASS_BOTTOM + offset}" width="80" height="${height}" fill="${color}"/>`;
+    const rect = `<rect x="44" y="${GLASS_BOTTOM + offset}" width="92" height="${height}" fill="${color}"/>`;
     offset += height;
     return rect;
   }).join('');
 
-  return `<svg viewBox="0 0 200 215" aria-hidden="true" focusable="false">
-<defs><clipPath id="lcl-glass-${uid}"><polygon points="62,${GLASS_TOP} 118,${GLASS_TOP} 112,${GLASS_BOTTOM} 68,${GLASS_BOTTOM}"/></clipPath></defs>
-<rect x="24" y="196" width="152" height="13" rx="5" fill="var(--lcl-primary)"/>
-<rect x="44" y="192" width="92" height="5" rx="2" fill="var(--lcl-metal)"/>
-<rect x="136" y="16" width="36" height="184" rx="12" fill="var(--lcl-primary)"/>
+  return `<svg viewBox="0 0 200 250" aria-hidden="true" focusable="false">
+<defs><clipPath id="lcl-glass-${uid}"><path d="${GLASS_SHAPE}"/></clipPath></defs>
+<rect x="24" y="231" width="152" height="11" rx="5" fill="var(--lcl-primary)"/>
+<rect x="44" y="226" width="92" height="5" rx="2" fill="var(--lcl-metal)"/>
+<rect x="146" y="16" width="26" height="219" rx="12" fill="var(--lcl-primary)"/>
 <rect x="24" y="16" width="148" height="64" rx="16" fill="var(--lcl-primary)"/>
 <rect x="30" y="22" width="100" height="4" rx="2" fill="#fff" opacity=".12"/>
 <text x="76" y="50" text-anchor="middle" fill="var(--lcl-bg)" font-family="system-ui,sans-serif" font-size="17" font-weight="800" letter-spacing="3">LITHA</text>
@@ -211,13 +211,12 @@ function buildSvg(uid, drink) {
 <line class="lcl-stream" x1="81.5" y1="96" x2="81.5" y2="${GLASS_BOTTOM}" stroke="${drink.layers[drink.layers.length - 1][0]}" stroke-width="2.6" stroke-linecap="round"/>
 <line class="lcl-stream" x1="98.5" y1="96" x2="98.5" y2="${GLASS_BOTTOM}" stroke="${drink.layers[drink.layers.length - 1][0]}" stroke-width="2.6" stroke-linecap="round"/>
 <g clip-path="url(#lcl-glass-${uid})"><g class="lcl-liquid">${layers}</g></g>
-<path d="M60 118 L120 118 L113.5 ${GLASS_BOTTOM + 1} Q113 ${GLASS_BOTTOM + 3} 110.5 ${GLASS_BOTTOM + 3} L69.5 ${GLASS_BOTTOM + 3} Q67 ${GLASS_BOTTOM + 3} 66.5 ${GLASS_BOTTOM + 1} Z" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".9" stroke-width="2" stroke-linejoin="round"/>
-<path d="M66 126 L70.5 182" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/>
+<path d="${GLASS_SHAPE}" fill="#fff" fill-opacity=".13" stroke="var(--lcl-metal)" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M51 122L59 211" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/>
+<text class="lcl-percent" x="90" y="${(GLASS_TOP + GLASS_BOTTOM) / 2}" text-anchor="middle" dominant-baseline="central"></text>
 <g class="lcl-steam" fill="none" stroke="var(--lcl-metal)" stroke-width="2.4" stroke-linecap="round">
 <path d="M78 112 q-4 -5 0 -10 q4 -5 0 -10"/><path d="M90 112 q-4 -5 0 -10 q4 -5 0 -10"/><path d="M102 112 q-4 -5 0 -10 q4 -5 0 -10"/>
 </g>
-<ellipse cx="38" cy="190" rx="5" ry="3.4" fill="#5a321b" transform="rotate(-25 38 190)"/>
-<ellipse cx="149" cy="191" rx="5" ry="3.4" fill="#5a321b" transform="rotate(20 149 191)"/>
 </svg>`;
 }
 
@@ -339,9 +338,8 @@ export class CoffeeLoader {
     root.innerHTML = `
 <div class="lcl-card" tabindex="-1">
   <div class="lcl-visual" role="progressbar" aria-valuemin="0" aria-valuemax="100">${buildSvg(this._uid, this._drink)}</div>
-  <h2 class="lcl-title" id="${titleId}"></h2>
-  <p class="lcl-message" id="${msgId}"></p>
-  <p class="lcl-percent" aria-hidden="true"></p>
+  <h2 class="lcl-title lcl-sr" id="${titleId}"></h2>
+  <p class="lcl-message lcl-sr" id="${msgId}"></p>
   <button type="button" class="lcl-button" hidden></button>
   <div class="lcl-sr" role="status" aria-live="polite"></div>
 </div>`;
@@ -354,7 +352,7 @@ export class CoffeeLoader {
     this._msgEl = root.querySelector('.lcl-message');
     this._percentEl = root.querySelector('.lcl-percent');
     this._button = root.querySelector('.lcl-button');
-    this._live = root.querySelector('.lcl-sr');
+    this._live = root.querySelector('[role="status"]');
 
     this._titleEl.textContent = this._labels.title;
     this._bar.setAttribute('aria-label', this._labels.progress);
@@ -465,15 +463,13 @@ export class CoffeeLoader {
     this._closePromise = new Promise((resolve) => { resolveClose = resolve; });
     this._resolveClose = resolveClose;
 
-    const fillTime = this._reduced ? 0 : 450;
+    const fillTime = this._reduced ? 0 : FILL_TRANSITION_MS;
     this._later(fillTime, () => {
       if (this._state !== 'ready') return;
       const readyText = this._labels.ready.replace('{drink}', this._drink.name);
-      this._root.classList.remove('lcl--pouring');
       this._root.classList.add('lcl--ready');
       this._titleEl.textContent = readyText;
       this._msgEl.textContent = '';
-      this._percentEl.textContent = '';
       this._announce(readyText);
       if (this._sound) this._sound.ding();
       if (this.options.autoClose) {
@@ -560,13 +556,14 @@ export class CoffeeLoader {
   _render() {
     if (!this._root) return;
     const value = this._progress !== null ? this._progress : this._fakeProgress;
-    const level = (value / 100) * this._drink.fill * GLASS_HEIGHT;
+    const level = (value / 100) * GLASS_HEIGHT;
     this._liquid.style.transform = `translateY(${-level.toFixed(2)}px)`;
+    this._root.classList.toggle('lcl--pouring', value < 100);
     if (this._progress !== null) {
-      const rounded = Math.round(this._progress);
+      const rounded = this._progress === 100 ? 100 : Math.min(99, Math.round(this._progress));
       this._bar.setAttribute('aria-valuenow', String(rounded));
       this._bar.setAttribute('aria-valuetext', `${rounded} %`);
-      if (this._state === 'loading') this._percentEl.textContent = `${rounded} %`;
+      this._percentEl.textContent = `${rounded} %`;
     } else {
       this._bar.removeAttribute('aria-valuenow');
       this._bar.removeAttribute('aria-valuetext');

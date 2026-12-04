@@ -5,7 +5,9 @@
   "description": "Comptoir de dégustation Litha Espresso.",
   "type": "module",
   "scripts": {
+    "predev": "npm --prefix .. run build",
     "dev": "vite",
+    "prebuild": "npm --prefix .. run build",
     "build": "vite build",
     "preview": "vite preview"
   },

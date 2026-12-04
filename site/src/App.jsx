@@ -7,13 +7,6 @@ const drinks = [
   { id: 'cappuccino', name: 'Cappuccino', volume: '150 ml', note: 'Un espresso sous une mousse de lait.', color: '#efe0b9' },
 ];
 
-const stages = [
-  { progress: 20, message: 'Mouture des grains…' },
-  { progress: 38, message: 'Tassage du café…' },
-  { progress: 86, message: 'Extraction en cours…' },
-  { progress: 100, message: 'Dernières finitions…' },
-];
-
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export default function App() {
@@ -24,6 +17,7 @@ export default function App() {
   const activeLoader = useRef(null);
   const selectedOption = useRef(null);
   const receiptHeading = useRef(null);
+  const ticket = useRef(null);
 
   useEffect(() => () => {
     const loader = activeLoader.current;
@@ -32,8 +26,19 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (receipt) receiptHeading.current?.focus();
+    if (receipt) {
+      receiptHeading.current?.focus({ preventScroll: true });
+      ticket.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
   }, [receipt]);
+
+  function focusSelectedDrink() {
+    requestAnimationFrame(() => {
+      const option = selectedOption.current;
+      option?.focus({ preventScroll: true });
+      option?.closest('label')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    });
+  }
 
   async function prepare(event) {
     event.preventDefault();
@@ -42,11 +47,8 @@ export default function App() {
     let served = false;
     const loader = new CoffeeLoader({
       drink: drink.id,
-      messages: [stages[0].message],
       messageInterval: 0,
       labels: {
-        title: 'Le barista prépare votre café',
-        ready: 'Votre café est prêt !',
         progress: 'Préparation de votre café',
       },
       colors: {
@@ -62,7 +64,7 @@ export default function App() {
         if (!served && activeLoader.current === loader) {
           activeLoader.current = null;
           setPreparing(false);
-          requestAnimationFrame(() => selectedOption.current?.focus());
+          focusSelectedDrink();
         }
       },
     });
@@ -72,15 +74,10 @@ export default function App() {
 
     try {
       loader.start().setProgress(0);
-      let progress = 0;
-      for (const stage of stages) {
-        loader.setMessage(stage.message);
-        while (progress < stage.progress) {
-          await wait(140);
-          if (activeLoader.current !== loader || !loader.isOpen) return;
-          progress = Math.min(progress + 4, stage.progress);
-          loader.setProgress(progress);
-        }
+      for (let progress = 4; progress <= 100; progress += 4) {
+        await wait(140);
+        if (activeLoader.current !== loader || !loader.isOpen) return;
+        loader.setProgress(progress);
       }
       await loader.stop();
       if (served && activeLoader.current === loader) setReceipt(drink);
@@ -96,9 +93,10 @@ export default function App() {
     }
   }
 
-  function orderAgain() {
+  function orderAgain(event) {
+    event.preventDefault();
     setReceipt(null);
-    requestAnimationFrame(() => selectedOption.current?.focus());
+    focusSelectedDrink();
   }
 
   function selectDrink(item) {
@@ -156,7 +154,7 @@ export default function App() {
               ))}
             </fieldset>
 
-            <div className="ticket">
+            <div className="ticket" ref={ticket}>
               {receipt ? (
                 <>
                   <p className="eyebrow">Préparation terminée</p>

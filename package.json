@@ -14,13 +14,13 @@
   ],
   "license": "MIT",
   "author": "moktar222",
-  "homepage": "https://github.com/zkryawdw333-ossDev/coffa-Midnight-LithaLoader#readme",
+  "homepage": "https://github.com/zkryawdw333-ossDev/Def5LithcoffeMidnightcoders#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zkryawdw333-ossDev/coffa-Midnight-LithaLoader.git"
+    "url": "git+https://github.com/zkryawdw333-ossDev/Def5LithcoffeMidnightcoders.git"
   },
   "bugs": {
-    "url": "https://github.com/zkryawdw333-ossDev/coffa-Midnight-LithaLoader/issues"
+    "url": "https://github.com/zkryawdw333-ossDev/Def5LithcoffeMidnightcoders/issues"
   },
   "type": "module",
   "main": "./dist/index.cjs",
